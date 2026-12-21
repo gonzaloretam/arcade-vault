@@ -577,6 +577,26 @@
     min-height: 20px;
   }
 
+  /* --- 404 --- */
+  .not-found {
+    margin-top: 60px;
+  }
+  .not-found h1 {
+    font-size: clamp(64px, 18vw, 140px);
+    color: var(--mg);
+    text-shadow: 0 0 10px var(--mg), 0 0 30px var(--mg), 0 0 60px var(--cy);
+    margin: 0;
+  }
+  .not-found h2 {
+    font-size: clamp(12px, 3vw, 18px);
+    color: var(--cy);
+    text-shadow: 0 0 8px var(--cy);
+    margin: 8px 0 24px;
+  }
+  .not-found p {
+    margin: 0 0 24px;
+  }
+
   /* --- Loader --- */
   .loader {
     width: 28px;
@@ -591,6 +611,8 @@
     .burger {
       display: block;
       margin-left: auto;
+      position: relative;
+      z-index: 31;
     }
     .nav-links {
       position: fixed;

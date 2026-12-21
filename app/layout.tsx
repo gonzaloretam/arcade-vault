@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Courier_Prime, Press_Start_2P } from "next/font/google";
+import Navbar from "@/components/Navbar";
 import "./globals.css";
 
 const pressStart = Press_Start_2P({
@@ -37,6 +38,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <i />
         </div>
         <div className="scanlines" aria-hidden="true" />
+        <Navbar />
         {children}
       </body>
     </html>

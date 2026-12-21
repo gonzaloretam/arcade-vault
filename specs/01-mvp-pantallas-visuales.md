@@ -1,6 +1,6 @@
 # SPEC 01 — MVP visual: todas las pantallas de Arcade Vault
 
-> **Estado:** Approved
+> **Estado:** Implemented
 > **Depende de:** —
 > **Fecha:** 2026-12-21
 > **Objetivo:** Implementar en Next.js todas las pantallas de `references/templates/ARCADE VAULT.html` (biblioteca, detalle, salón de la fama, auth y reproductor) con datos mock y estado simulado en localStorage, sin ningún juego jugable.
