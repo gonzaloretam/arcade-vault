@@ -10,6 +10,10 @@ Arcade Vault: plataforma para jugar online y competir por la mayor cantidad de p
 
 Flujo de trabajo: **Spec Driven Design** con skills `/spec` y `/spec-impl` (de `Klerith/fernando-skills`, instalar con `npx skills@latest add Klerith/fernando-skills`). Escribir spec antes de implementar.
 
+## Skills
+
+Usa siempre /frontend-design para diseñar la interfaz de usuario
+
 ## Comandos
 
 - `npm run dev` — servidor dev (http://localhost:3000)
