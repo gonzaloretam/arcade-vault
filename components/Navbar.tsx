@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Suspense, useState } from "react";
-import { setUser, useUser } from "@/lib/storage";
+import { createClient } from "@/lib/supabase/client";
+import { useUser } from "@/lib/use-user";
 
 const LINKS = [
   { href: "/", label: "Inicio", match: (p: string) => p === "/" },
@@ -65,9 +66,10 @@ function AuthButton({ onNavigate }: LinkProps) {
       type="button"
       className="btn btn-m"
       title="Cerrar sesión"
-      onClick={() => {
-        setUser(null);
+      onClick={async () => {
         onNavigate();
+        // Solo este dispositivo; la sesión local se borra aunque falle la red.
+        await createClient()?.auth.signOut({ scope: "local" });
         router.push("/");
       }}
     >

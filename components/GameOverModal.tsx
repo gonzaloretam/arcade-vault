@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import type { User } from "@/lib/auth";
 import { formatScore, type Game } from "@/lib/games";
-import { saveScore, type User } from "@/lib/storage";
+import { saveScore } from "@/lib/storage";
 
 const SAVED_TEXT = "PUNTUACIÓN GUARDADA";
 

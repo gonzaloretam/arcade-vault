@@ -1,9 +1,7 @@
 import { useSyncExternalStore } from "react";
+import type { User } from "@/lib/auth";
 import { GAMES, SEED_SCORES, type GameId, type ScoreEntry } from "@/lib/games";
 
-export type User = { name: string };
-
-const USER_KEY = "av:v1:user";
 const scoresKey = (gameId: GameId) => `av:v1:scores:${gameId}`;
 const CHANGE_EVENT = "av:storage";
 
@@ -51,14 +49,6 @@ function readJSON<T>(key: string, fallback: T): T {
 }
 
 /* ---------- API ---------- */
-
-export function getUser(): User | null {
-  return readJSON<User | null>(USER_KEY, null);
-}
-
-export function setUser(user: User | null) {
-  writeRaw(USER_KEY, JSON.stringify(user));
-}
 
 const EMPTY: ScoreEntry[] = [];
 
@@ -224,10 +214,6 @@ function subscribe(onChange: () => void) {
     window.removeEventListener(CHANGE_EVENT, onChange);
     window.removeEventListener("storage", onChange);
   };
-}
-
-export function useUser(): User | null {
-  return useSyncExternalStore(subscribe, getUser, () => null);
 }
 
 export function useRanking(gameId: GameId): ScoreEntry[] {
