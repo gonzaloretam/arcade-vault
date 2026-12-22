@@ -1,6 +1,5 @@
 import { useSyncExternalStore } from "react";
-import type { User } from "@/lib/auth";
-import { GAMES, SEED_SCORES, type GameId, type ScoreEntry } from "@/lib/games";
+import type { GameId, ScoreEntry } from "@/lib/games";
 
 const scoresKey = (gameId: GameId) => `av:v1:scores:${gameId}`;
 const CHANGE_EVENT = "av:storage";
@@ -52,157 +51,26 @@ function readJSON<T>(key: string, fallback: T): T {
 
 const EMPTY: ScoreEntry[] = [];
 
-export function getScores(gameId: GameId): ScoreEntry[] {
+function getScores(gameId: GameId): ScoreEntry[] {
   return readJSON<ScoreEntry[]>(scoresKey(gameId), EMPTY);
 }
 
-export function saveScore(gameId: GameId, score: number, user: User | null) {
-  // TODO BACKEND: con sesión, POST /api/scores o insert en Supabase.
+/** Guarda la marca de un invitado. Con sesión se usa `submitScore` (lib/scores.ts). */
+export function saveScore(gameId: GameId, score: number) {
   const entry: ScoreEntry = {
-    name: user ? user.name : "INVITADO",
+    name: "INVITADO",
     score,
     date: new Date().toISOString().slice(0, 10),
-    guest: !user,
+    guest: true,
   };
   writeRaw(scoresKey(gameId), JSON.stringify([...getScores(gameId), entry]));
 }
 
-function buildRanking(seed: ScoreEntry[], local: ScoreEntry[]): ScoreEntry[] {
-  return [...seed, ...local].sort((a, b) => b.score - a.score).slice(0, 10);
-}
-
-const SEED_RANKINGS = Object.fromEntries(
-  Object.entries(SEED_SCORES).map(([id, list]) => [
-    id,
-    buildRanking(list, EMPTY),
-  ]),
-) as Record<GameId, ScoreEntry[]>;
-
-const rankingCache = new Map<
-  GameId,
-  { local: ScoreEntry[]; ranking: ScoreEntry[] }
->();
-
-/** Seed + guardados locales, descendente por score, top 10. */
-export function getRanking(gameId: GameId): ScoreEntry[] {
-  const local = getScores(gameId);
-  if (local === EMPTY) return SEED_RANKINGS[gameId];
-  const hit = rankingCache.get(gameId);
-  if (hit && hit.local === local) return hit.ranking;
-  const ranking = buildRanking(SEED_SCORES[gameId], local);
-  rankingCache.set(gameId, { local, ranking });
-  return ranking;
-}
-
-/** Mejor puntuación guardada localmente (opcionalmente solo de un jugador); 0 si no hay. */
-export function getBest(gameId: GameId, name?: string): number {
+/** Mejor marca de invitado en este navegador; 0 si no hay. Ignora las guardadas con sesión. */
+export function getBest(gameId: GameId): number {
   return getScores(gameId)
-    .filter((s) => name === undefined || s.name === name)
+    .filter((s) => s.guest === true)
     .reduce((max, s) => Math.max(max, s.score), 0);
-}
-
-/* ---------- Agregados de todos los juegos (home) ---------- */
-
-export type RecentScore = ScoreEntry & { gameId: GameId };
-export type PlayerTotal = { name: string; total: number };
-
-const GAME_IDS = GAMES.map((g) => g.id);
-
-/** Referencias a los guardados locales de cada juego; misma tupla → mismo resultado memoizado. */
-function localLists(): ScoreEntry[][] {
-  return GAME_IDS.map((id) => getScores(id));
-}
-
-/** Memo con slot fijo para el seed (sin locales) y otro para el último estado local. */
-function memoByLocals<T>(compute: (locals: ScoreEntry[][]) => T) {
-  let seedValue: { value: T } | null = null;
-  let last: { locals: ScoreEntry[][]; value: T } | null = null;
-  return (locals: ScoreEntry[][]): T => {
-    if (locals.every((l) => l === EMPTY)) {
-      seedValue ??= { value: compute(locals) };
-      return seedValue.value;
-    }
-    if (last && last.locals.every((l, i) => l === locals[i])) return last.value;
-    const value = compute(locals);
-    last = { locals, value };
-    return value;
-  };
-}
-
-function allScores(locals: ScoreEntry[][]): RecentScore[] {
-  return GAME_IDS.flatMap((gameId, i) =>
-    [...SEED_SCORES[gameId], ...locals[i]].map((s) => ({ ...s, gameId })),
-  );
-}
-
-const computeRecent = memoByLocals((locals) =>
-  allScores(locals).sort(
-    (a, b) => b.date.localeCompare(a.date) || b.score - a.score,
-  ),
-);
-
-const computeTopPlayers = memoByLocals((locals) => {
-  const best = new Map<string, number>(); // clave "gameId|name" → mejor score
-  for (const s of allScores(locals)) {
-    if (s.guest || s.name === "INVITADO") continue;
-    const key = `${s.gameId}|${s.name}`;
-    best.set(key, Math.max(best.get(key) ?? 0, s.score));
-  }
-  const totals = new Map<string, number>();
-  for (const [key, score] of best) {
-    const name = key.slice(key.indexOf("|") + 1);
-    totals.set(name, (totals.get(name) ?? 0) + score);
-  }
-  return [...totals]
-    .map(([name, total]) => ({ name, total }))
-    .sort((a, b) => b.total - a.total);
-});
-
-const computeTotalPlays = memoByLocals((locals) => allScores(locals).length);
-
-const SEED_LOCALS = GAME_IDS.map(() => EMPTY);
-
-const sliceCache = new Map<string, { src: unknown; value: unknown }>();
-
-/** slice memoizado: misma fuente y límite → misma referencia (requisito de useSyncExternalStore). */
-function memoSlice<T>(tag: string, src: T[], limit: number): T[] {
-  const key = `${tag}:${limit}`;
-  const hit = sliceCache.get(key);
-  if (hit && hit.src === src) return hit.value as T[];
-  const value = src.slice(0, limit);
-  sliceCache.set(key, { src, value });
-  return value;
-}
-
-/** Seed + locales de todos los juegos, descendente por fecha (desempate: mayor score). */
-export function getRecentScores(
-  limit: number,
-  locals = localLists(),
-): RecentScore[] {
-  const src = computeRecent(locals);
-  return memoSlice(
-    src === computeRecent(SEED_LOCALS) ? "recent-seed" : "recent",
-    src,
-    limit,
-  );
-}
-
-/** Por jugador (sin invitados): suma de su mejor score en cada juego, descendente. */
-export function getTopPlayers(
-  limit: number,
-  locals = localLists(),
-): PlayerTotal[] {
-  const src = computeTopPlayers(locals);
-  return memoSlice(
-    src === computeTopPlayers(SEED_LOCALS) ? "top-seed" : "top",
-    src,
-    limit,
-  );
-}
-
-/** Cantidad total de puntuaciones registradas (seed + locales). */
-export function getTotalPlays(locals = localLists()): number {
-  return computeTotalPlays(locals);
 }
 
 /* ---------- Hooks ---------- */
@@ -216,43 +84,11 @@ function subscribe(onChange: () => void) {
   };
 }
 
-export function useRanking(gameId: GameId): ScoreEntry[] {
+export function useBest(gameId: GameId): number {
   return useSyncExternalStore(
     subscribe,
-    () => getRanking(gameId),
-    () => SEED_RANKINGS[gameId],
-  );
-}
-
-export function useBest(gameId: GameId, name?: string): number {
-  return useSyncExternalStore(
-    subscribe,
-    () => getBest(gameId, name),
+    () => getBest(gameId),
     () => 0,
-  );
-}
-
-export function useRecentScores(limit: number): RecentScore[] {
-  return useSyncExternalStore(
-    subscribe,
-    () => getRecentScores(limit),
-    () => getRecentScores(limit, SEED_LOCALS),
-  );
-}
-
-export function useTopPlayers(limit: number): PlayerTotal[] {
-  return useSyncExternalStore(
-    subscribe,
-    () => getTopPlayers(limit),
-    () => getTopPlayers(limit, SEED_LOCALS),
-  );
-}
-
-export function useTotalPlays(): number {
-  return useSyncExternalStore(
-    subscribe,
-    () => getTotalPlays(),
-    () => getTotalPlays(SEED_LOCALS),
   );
 }
 

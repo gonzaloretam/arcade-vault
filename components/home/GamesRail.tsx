@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
+import { isPlayable } from "@/games/registry";
 import { GAMES } from "@/lib/games";
 
 /** Rail con los juegos del catálogo: emoji + color de cada juego. */
@@ -19,6 +20,7 @@ export default function GamesRail() {
           <div className="mini-meta">
             <div className="mini-title">{g.title}</div>
             <div className="mini-cat">{g.category}</div>
+            {!isPlayable(g.id) && <div className="mini-soon">PRÓXIMAMENTE</div>}
           </div>
         </Link>
       ))}

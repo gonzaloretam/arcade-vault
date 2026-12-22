@@ -131,7 +131,7 @@ export default function Home() {
 
       {/* GAMES PREVIEW */}
       <Reveal className="home-section">
-        <SectionHead n="02" color="cyan" title="JUEGOS DISPONIBLES AHORA" />
+        <SectionHead n="02" color="cyan" title="JUEGOS DEL VAULT" />
         <GamesRail />
         <div className="rail-more">
           <Link className="btn btn-lg" href="/games">

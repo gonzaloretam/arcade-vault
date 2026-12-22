@@ -1,13 +1,15 @@
-"use client";
-
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { formatScore, type Game } from "@/lib/games";
-import { useRanking } from "@/lib/storage";
 
-export default function GameCard({ game }: { game: Game }) {
-  const top = useRanking(game.id)[0]?.score ?? 0;
+type Props = {
+  game: Game;
+  playable: boolean;
+  /** Mejor puntuación global; undefined si no hay o no se pudo cargar. */
+  highScore?: number;
+};
 
+export default function GameCard({ game, playable, highScore }: Props) {
   return (
     // Toda la card es el enlace: el click funciona en cualquier punto, no solo en el texto de JUGAR
     <Link
@@ -21,12 +23,18 @@ export default function GameCard({ game }: { game: Game }) {
       <span className="tag">{game.category}</span>
       <h3>{game.title}</h3>
       <p>{game.short}</p>
-      <div className="hiscore">
-        MEJOR PUNTUACIÓN
-        <br />
-        {formatScore(top)}
-      </div>
-      <span className="btn">JUGAR</span>
+      {playable ? (
+        <>
+          <div className="hiscore">
+            MEJOR PUNTUACIÓN
+            <br />
+            {highScore === undefined ? "—" : formatScore(highScore)}
+          </div>
+          <span className="btn">JUGAR</span>
+        </>
+      ) : (
+        <span className="tag soon">PRÓXIMAMENTE</span>
+      )}
     </Link>
   );
 }

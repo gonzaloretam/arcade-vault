@@ -1,16 +1,22 @@
-export type User = { name: string };
+export type User = { id: string; name: string };
 
 export const AUTH_LIMITS = { username: 12, passwordMin: 8 } as const;
 
 /** Orden: registro con email, GitHub, Google. */
 const NAME_KEYS = ["username", "user_name", "full_name", "name"] as const;
 
-/** Nombre visible. Nunca usa el email, porque el nombre es público. */
+/**
+ * Nombre visible. Nunca usa el email, porque el nombre es público.
+ * Misma regla que public.display_name en supabase/migrations: si cambia una, cambiar la otra.
+ */
 export function getDisplayName(metadata: Record<string, unknown>): string {
   for (const key of NAME_KEYS) {
     const value = metadata[key];
     if (typeof value === "string" && value.trim()) {
-      return value.trim().toUpperCase().slice(0, AUTH_LIMITS.username);
+      // Por caracteres completos, como left() en Postgres: no corta un emoji.
+      return [...value.trim().toUpperCase()]
+        .slice(0, AUTH_LIMITS.username)
+        .join("");
     }
   }
   return "JUGADOR";

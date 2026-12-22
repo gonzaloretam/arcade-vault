@@ -1,13 +1,18 @@
 "use client";
 
 import { GAMES, formatScore } from "@/lib/games";
-import { useTotalPlays } from "@/lib/storage";
+import { fetchTotalPlays } from "@/lib/scores";
+import { useRemote } from "@/lib/use-remote";
 
 export default function HomeStats() {
-  const plays = useTotalPlays();
+  const plays = useRemote(fetchTotalPlays);
   const stats = [
     { n: String(GAMES.length), u: "JUEGOS", s: "Y CONTANDO" },
-    { n: formatScore(plays), u: "PARTIDAS", s: "REGISTRADAS" },
+    {
+      n: plays.status === "ready" ? formatScore(plays.data) : "—",
+      u: "PARTIDAS",
+      s: "REGISTRADAS",
+    },
     { n: "GLOBAL", u: "RANKING", s: "COMPITE CON EL MUNDO" },
   ];
   return (

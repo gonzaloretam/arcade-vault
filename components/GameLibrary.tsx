@@ -2,13 +2,17 @@
 
 import { useState } from "react";
 import GameCard from "@/components/GameCard";
+import { isPlayable } from "@/games/registry";
 import { GAMES } from "@/lib/games";
+import { fetchHighScores } from "@/lib/scores";
+import { useRemote } from "@/lib/use-remote";
 
 const CATEGORIES = [...new Set(GAMES.map((g) => g.category))];
 
 export default function GameLibrary() {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
+  const highScores = useRemote(fetchHighScores);
 
   const q = query.toLowerCase();
   const games = GAMES.filter(
@@ -43,7 +47,16 @@ export default function GameLibrary() {
       {games.length ? (
         <div className="cards">
           {games.map((g) => (
-            <GameCard key={g.id} game={g} />
+            <GameCard
+              key={g.id}
+              game={g}
+              playable={isPlayable(g.id)}
+              highScore={
+                highScores.status === "ready"
+                  ? highScores.data.get(g.id)
+                  : undefined
+              }
+            />
           ))}
         </div>
       ) : (

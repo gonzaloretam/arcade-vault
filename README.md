@@ -27,7 +27,16 @@ Cada juego vive en `games/<id>/`, donde `<id>` es su `id` en `lib/games.ts`. `ga
    tetris: () => import("@/games/tetris").then((m) => m.tetris),
    ```
 
-El reproductor aporta la pantalla de inicio, el HUD, la pausa (botón, tecla P y pérdida de foco) y el fin de partida. Los juegos sin registrar muestran SIMULAR PARTIDA.
+4. Crea una migración que lo inserte en la tabla `games` y aplícala. Sin esa fila, guardar una puntuación da error:
+
+   ```sql
+   insert into public.games (id, title, max_score)
+   values ('tetris', 'Tetris', 1000000);
+   ```
+
+   `max_score` es la puntuación más alta que acepta la base: elige un valor que ninguna partida legítima supere.
+
+El reproductor aporta la pantalla de inicio, el HUD, la pausa (botón, tecla P y pérdida de foco) y el fin de partida. Los juegos sin registrar aparecen como PRÓXIMAMENTE, con una animación de `components/previews/` en su página.
 
 El motor debe:
 
@@ -83,3 +92,23 @@ Pasos manuales en el dashboard, sección **Authentication**:
 - El correo incluido en Supabase tiene límites muy bajos. Antes de publicar, configura un SMTP propio.
 - Al publicar, cambia la Site URL y agrega la Redirect URL del dominio real.
 - Si no se puede editar la plantilla, el enlace por defecto también funciona, pero solo si se abre en el mismo navegador del registro.
+
+### Supabase (base de datos)
+
+El ranking usa las tablas `games`, `profiles` y `scores`, y las vistas `leaderboard` y `top_players`. El esquema está en `supabase/migrations/`. En un proyecto nuevo, aplícalo con la [CLI de Supabase](https://supabase.com/docs/guides/local-development/cli/getting-started):
+
+```bash
+npx supabase link --project-ref <ref>
+npx supabase db push
+```
+
+Después de cada migración, regenera los tipos. `lib/supabase/database.types.ts` no se edita a mano:
+
+```bash
+npx supabase gen types typescript --project-id <ref> --schema public > lib/supabase/database.types.ts
+npx prettier --write lib/supabase/database.types.ts
+```
+
+- Cada usuario tiene un perfil público con su nombre, creado por un trigger al registrarse. El email no se expone.
+- Con sesión, las puntuaciones van a Supabase. Las de invitados quedan en el navegador y no entran al ranking.
+- Sin las variables de Supabase, los rankings muestran un error con opción de reintentar.

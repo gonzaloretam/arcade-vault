@@ -20,11 +20,7 @@ const INITIAL_HUD: GameHud = { score: 0, lives: 3, level: 1 };
 
 export default function Player({ game }: { game: Game }) {
   const load = GAME_LOADERS[game.id];
-  return load ? (
-    <EnginePlayer game={game} load={load} />
-  ) : (
-    <SimulatedPlayer game={game} />
-  );
+  return load ? <EnginePlayer game={game} load={load} /> : null;
 }
 
 function HudBar({
@@ -61,8 +57,6 @@ function HudBar({
     </div>
   );
 }
-
-/* ---------- Juegos registrados en games/registry.ts ---------- */
 
 type Phase = "loading" | "ready" | "playing" | "paused" | "over" | "error";
 
@@ -233,71 +227,6 @@ function EnginePlayer({
           score={finalScore}
           user={user}
           onReplay={start}
-        />
-      )}
-    </>
-  );
-}
-
-/* ---------- Juegos aún sin motor ---------- */
-
-/** Entero aleatorio en [200, 5200). */
-const simulatedScore = () => Math.floor(Math.random() * 5000) + 200;
-
-function SimulatedPlayer({ game }: { game: Game }) {
-  const user = useUser();
-  const [hud, setHud] = useState(INITIAL_HUD);
-  const [paused, setPaused] = useState(false);
-  const [finalScore, setFinalScore] = useState<number | null>(null);
-
-  const simulate = () => {
-    const score = simulatedScore();
-    setHud((h) => ({ ...h, score }));
-    setFinalScore(score);
-  };
-
-  const replay = () => {
-    setFinalScore(null);
-    setPaused(false);
-    setHud(INITIAL_HUD);
-  };
-
-  return (
-    <>
-      <HudBar game={game} hud={hud} user={user}>
-        <button
-          type="button"
-          className="btn"
-          aria-pressed={paused}
-          onClick={() => setPaused((p) => !p)}
-        >
-          {paused ? "REANUDAR" : "PAUSA"}
-        </button>
-      </HudBar>
-      <div className="crt-bezel">
-        <div className="crt-screen">
-          <div className="crt-placeholder">
-            <h2 style={{ fontSize: 12, color: "var(--ye)", margin: 0 }}>
-              {game.title.toUpperCase()}
-            </h2>
-            <p>
-              Este juego aún no está conectado al Vault. Simula una partida para
-              probar el marcador.
-            </p>
-            <div>
-              <button type="button" className="btn btn-y" onClick={simulate}>
-                SIMULAR PARTIDA
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-      {finalScore !== null && (
-        <GameOverModal
-          game={game}
-          score={finalScore}
-          user={user}
-          onReplay={replay}
         />
       )}
     </>

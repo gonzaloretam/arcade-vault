@@ -1,12 +1,24 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import type { User } from "@/lib/auth";
 import { formatScore, type Game } from "@/lib/games";
+import { submitScore } from "@/lib/scores";
 import { saveScore } from "@/lib/storage";
 
 const SAVED_TEXT = "PUNTUACIÓN GUARDADA";
+/** Tiempo sin aceptar Espacio ni Enter al abrir, por si el jugador seguía disparando. */
+const KEY_GUARD_MS = 600;
+
+type Status = "idle" | "saving" | "saved" | "error";
+
+const SAVE_LABELS: Record<Status, string> = {
+  idle: "GUARDAR PUNTUACIÓN",
+  saving: "GUARDANDO…",
+  saved: "GUARDAR PUNTUACIÓN",
+  error: "REINTENTAR",
+};
 
 type Props = {
   game: Game;
@@ -16,27 +28,55 @@ type Props = {
 };
 
 export default function GameOverModal({ game, score, user, onReplay }: Props) {
-  const [saved, setSaved] = useState(false);
+  const [status, setStatus] = useState<Status>("idle");
   const [typed, setTyped] = useState(0);
-  const timer = useRef<ReturnType<typeof setInterval> | null>(null);
+  const saveButton = useRef<HTMLButtonElement>(null);
+  const openedAt = useRef(0);
+  const saved = status === "saved";
+  const canSave = score > 0;
 
-  useEffect(
-    () => () => {
-      if (timer.current) clearInterval(timer.current);
-    },
-    [],
-  );
+  useEffect(() => {
+    openedAt.current = performance.now();
+  }, []);
 
-  const onSave = () => {
-    if (saved) return;
-    setSaved(true);
-    saveScore(game.id, score, user);
+  // También descarta la repetición de una tecla que quedó pulsada desde la partida.
+  const guardKeys = (e: KeyboardEvent) => {
+    if (e.key !== " " && e.key !== "Enter") return;
+    if (e.repeat || performance.now() - openedAt.current < KEY_GUARD_MS) {
+      e.preventDefault();
+    }
+  };
+
+  // Efecto de máquina de escribir de la confirmación.
+  useEffect(() => {
+    if (!saved) return;
     let i = 0;
-    timer.current = setInterval(() => {
+    const timer = setInterval(() => {
       i += 1;
       setTyped(i);
-      if (i >= SAVED_TEXT.length && timer.current) clearInterval(timer.current);
+      if (i >= SAVED_TEXT.length) clearInterval(timer);
     }, 70);
+    return () => clearInterval(timer);
+  }, [saved]);
+
+  // El botón pierde el foco al deshabilitarse durante el envío.
+  useEffect(() => {
+    if (status === "error") saveButton.current?.focus();
+  }, [status]);
+
+  const onSave = async () => {
+    if (!user) {
+      saveScore(game.id, score);
+      setStatus("saved");
+      return;
+    }
+    setStatus("saving");
+    try {
+      await submitScore(game.id, score);
+      setStatus("saved");
+    } catch {
+      setStatus("error");
+    }
   };
 
   const text =
@@ -49,6 +89,8 @@ export default function GameOverModal({ game, score, user, onReplay }: Props) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="game-over-title"
+      onKeyDownCapture={guardKeys}
+      onKeyUpCapture={guardKeys}
     >
       <div className="pnl">
         <h2 id="game-over-title">FIN DEL JUEGO</h2>
@@ -63,19 +105,31 @@ export default function GameOverModal({ game, score, user, onReplay }: Props) {
         </div>
         <div className="score-big">{formatScore(score)}</div>
         <div className="typewriter" aria-live="polite">
-          {text}
+          {status === "error" ? (
+            <span style={{ color: "var(--mg)" }}>
+              NO PUDIMOS GUARDAR TU PUNTUACIÓN.
+            </span>
+          ) : (
+            text
+          )}
         </div>
         <div className="btn-row" style={{ justifyContent: "center" }}>
           <button
             type="button"
             className="btn btn-y"
-            disabled={saved}
+            ref={saveButton}
+            disabled={!canSave || status === "saving" || saved}
             onClick={onSave}
-            autoFocus
+            autoFocus={canSave}
           >
-            GUARDAR PUNTUACIÓN
+            {SAVE_LABELS[status]}
           </button>
-          <button type="button" className="btn" onClick={onReplay}>
+          <button
+            type="button"
+            className="btn"
+            onClick={onReplay}
+            autoFocus={!canSave}
+          >
             JUGAR DE NUEVO
           </button>
           <Link className="btn btn-m" href={`/juegos/${game.id}`}>
