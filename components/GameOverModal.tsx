@@ -38,13 +38,26 @@ export default function GameOverModal({ game, score, user, onReplay }: Props) {
     }, 70);
   };
 
-  const text = SAVED_TEXT.slice(0, typed) + (saved && typed < SAVED_TEXT.length ? "_" : "");
+  const text =
+    SAVED_TEXT.slice(0, typed) +
+    (saved && typed < SAVED_TEXT.length ? "_" : "");
 
   return (
-    <div className="modal" role="dialog" aria-modal="true" aria-labelledby="game-over-title">
+    <div
+      className="modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="game-over-title"
+    >
       <div className="pnl">
         <h2 id="game-over-title">FIN DEL JUEGO</h2>
-        <div style={{ fontFamily: "var(--font-pixel)", fontSize: 9, color: "var(--cy)" }}>
+        <div
+          style={{
+            fontFamily: "var(--font-pixel)",
+            fontSize: 9,
+            color: "var(--cy)",
+          }}
+        >
           PUNTUACIÓN FINAL
         </div>
         <div className="score-big">{formatScore(score)}</div>

@@ -23,7 +23,9 @@ export default function RecentScores() {
             </span>
             <span className="tk-mid">▸ {game?.title}</span>
             <span className="tk-s">+{formatScore(r.score)}</span>
-            <span className="tk-t">{today ? relativeDay(r.date, today) : r.date}</span>
+            <span className="tk-t">
+              {today ? relativeDay(r.date, today) : r.date}
+            </span>
           </li>
         );
       })}

@@ -16,7 +16,9 @@ export async function generateMetadata({
   return { title: game ? `${game.title} · ARCADE VAULT` : "ARCADE VAULT" };
 }
 
-export default async function GameDetailPage({ params }: PageProps<"/juegos/[id]">) {
+export default async function GameDetailPage({
+  params,
+}: PageProps<"/juegos/[id]">) {
   const game = getGame((await params).id);
   if (!game) notFound();
 
@@ -30,7 +32,10 @@ export default async function GameDetailPage({ params }: PageProps<"/juegos/[id]
             {game.category}
           </p>
           <div className="btn-row">
-            <Link className="btn btn-y btn-pulse" href={`/juegos/${game.id}/jugar`}>
+            <Link
+              className="btn btn-y btn-pulse"
+              href={`/juegos/${game.id}/jugar`}
+            >
               JUGAR AHORA
             </Link>
             <Link className="btn btn-m" href="/games">

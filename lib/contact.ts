@@ -12,10 +12,12 @@ export type ContactResult = { ok: true } | { ok: false; error: string };
 
 export const CONTACT_LIMITS = { name: 60, email: 254, msg: 2000 } as const;
 
-export const CONTACT_SEND_ERROR = "NO PUDIMOS ENVIAR TU MENSAJE. INTENTA DE NUEVO.";
+export const CONTACT_SEND_ERROR =
+  "NO PUDIMOS ENVIAR TU MENSAJE. INTENTA DE NUEVO.";
 
 // Excluye separadores de cabecera (coma, <>, ;…) porque el valor se usa como replyTo.
-const EMAIL_RE = /^[^\s@<>(),;:"\\[\]]+@[^\s@<>(),;:"\\[\].]+(?:\.[^\s@<>(),;:"\\[\].]+)+$/;
+const EMAIL_RE =
+  /^[^\s@<>(),;:"\\[\]]+@[^\s@<>(),;:"\\[\].]+(?:\.[^\s@<>(),;:"\\[\].]+)+$/;
 
 /** Devuelve el mensaje de error, o null si es válido. No evalúa el honeypot. */
 export function validateContact(input: ContactInput): string | null {

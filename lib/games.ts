@@ -1,10 +1,5 @@
 export type GameId =
-  | "snake"
-  | "arkanoid"
-  | "tetris"
-  | "pacman"
-  | "invaders"
-  | "asteroids";
+  "snake" | "arkanoid" | "tetris" | "pacman" | "invaders" | "asteroids";
 
 export type Game = {
   id: GameId;
@@ -99,28 +94,76 @@ function seed(rows: [string, number][]): ScoreEntry[] {
  */
 export const SEED_SCORES: Record<GameId, ScoreEntry[]> = {
   snake: seed([
-    ["NEO", 420], ["ZAFIRO", 310], ["PIXELA", 270], ["TORO", 190], ["LUZ", 150],
-    ["MAX", 120], ["KIRA", 90], ["ONDA", 70], ["RAY", 50], ["DOT", 30],
+    ["NEO", 420],
+    ["ZAFIRO", 310],
+    ["PIXELA", 270],
+    ["TORO", 190],
+    ["LUZ", 150],
+    ["MAX", 120],
+    ["KIRA", 90],
+    ["ONDA", 70],
+    ["RAY", 50],
+    ["DOT", 30],
   ]),
   arkanoid: seed([
-    ["PIXELA", 5400], ["NEO", 4200], ["TORO", 3300], ["LUZ", 2500], ["KIRA", 2100],
-    ["MAX", 1700], ["RAY", 1200], ["ONDA", 900], ["DOT", 600], ["ZAFIRO", 300],
+    ["PIXELA", 5400],
+    ["NEO", 4200],
+    ["TORO", 3300],
+    ["LUZ", 2500],
+    ["KIRA", 2100],
+    ["MAX", 1700],
+    ["RAY", 1200],
+    ["ONDA", 900],
+    ["DOT", 600],
+    ["ZAFIRO", 300],
   ]),
   tetris: seed([
-    ["NEO", 9900], ["ZAFIRO", 9000], ["PIXELA", 8100], ["TORO", 7200], ["LUZ", 6300],
-    ["MAX", 5400], ["KIRA", 4500], ["ONDA", 3600], ["RAY", 2700], ["DOT", 1800],
+    ["NEO", 9900],
+    ["ZAFIRO", 9000],
+    ["PIXELA", 8100],
+    ["TORO", 7200],
+    ["LUZ", 6300],
+    ["MAX", 5400],
+    ["KIRA", 4500],
+    ["ONDA", 3600],
+    ["RAY", 2700],
+    ["DOT", 1800],
   ]),
   pacman: seed([
-    ["NEO", 16500], ["ZAFIRO", 15000], ["PIXELA", 13500], ["TORO", 12000], ["LUZ", 10500],
-    ["MAX", 9000], ["KIRA", 7500], ["ONDA", 6000], ["RAY", 4500], ["DOT", 3000],
+    ["NEO", 16500],
+    ["ZAFIRO", 15000],
+    ["PIXELA", 13500],
+    ["TORO", 12000],
+    ["LUZ", 10500],
+    ["MAX", 9000],
+    ["KIRA", 7500],
+    ["ONDA", 6000],
+    ["RAY", 4500],
+    ["DOT", 3000],
   ]),
   invaders: seed([
-    ["NEO", 7700], ["ZAFIRO", 7000], ["PIXELA", 6300], ["TORO", 5600], ["LUZ", 4900],
-    ["MAX", 4200], ["KIRA", 3500], ["ONDA", 2800], ["RAY", 2100], ["DOT", 1400],
+    ["NEO", 7700],
+    ["ZAFIRO", 7000],
+    ["PIXELA", 6300],
+    ["TORO", 5600],
+    ["LUZ", 4900],
+    ["MAX", 4200],
+    ["KIRA", 3500],
+    ["ONDA", 2800],
+    ["RAY", 2100],
+    ["DOT", 1400],
   ]),
   asteroids: seed([
-    ["NEO", 4400], ["ZAFIRO", 4000], ["PIXELA", 3600], ["TORO", 3200], ["LUZ", 2800],
-    ["MAX", 2400], ["KIRA", 2000], ["ONDA", 1600], ["RAY", 1200], ["DOT", 800],
+    ["NEO", 4400],
+    ["ZAFIRO", 4000],
+    ["PIXELA", 3600],
+    ["TORO", 3200],
+    ["LUZ", 2800],
+    ["MAX", 2400],
+    ["KIRA", 2000],
+    ["ONDA", 1600],
+    ["RAY", 1200],
+    ["DOT", 800],
   ]),
 };
 

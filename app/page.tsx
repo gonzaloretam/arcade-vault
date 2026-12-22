@@ -58,7 +58,15 @@ const FAQ = [
   },
 ];
 
-function SectionHead({ n, color, title }: { n: string; color: string; title: string }) {
+function SectionHead({
+  n,
+  color,
+  title,
+}: {
+  n: string;
+  color: string;
+  title: string;
+}) {
   return (
     <div className="section-head">
       <div className={`kicker pixel neon-${color}`}>{`// ${n}`}</div>
@@ -208,7 +216,9 @@ export default function Home() {
         <Link className="btn btn-pulse final-cta" href="/games">
           INSERTAR MONEDA →
         </Link>
-        <div className="final-tag">Gratis. Sin registro obligatorio. Empieza en segundos.</div>
+        <div className="final-tag">
+          Gratis. Sin registro obligatorio. Empieza en segundos.
+        </div>
       </Reveal>
     </main>
   );

@@ -16,7 +16,11 @@ export default function HallOfFamePage() {
       >
         SALÓN DE LA FAMA
       </h1>
-      <Suspense fallback={<div className="loader" role="status" aria-label="Cargando" />}>
+      <Suspense
+        fallback={
+          <div className="loader" role="status" aria-label="Cargando" />
+        }
+      >
         <HallOfFame />
       </Suspense>
     </main>

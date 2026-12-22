@@ -1,16 +1,23 @@
 import type { Metadata } from "next";
 import ContactForm from "@/components/about/ContactForm";
-import HighlightIcon, { type HighlightKind } from "@/components/about/HighlightIcon";
+import HighlightIcon, {
+  type HighlightKind,
+} from "@/components/about/HighlightIcon";
 import Reveal from "@/components/home/Reveal";
 
 export const metadata: Metadata = {
   title: "Acerca de · ARCADE VAULT",
-  description: "Conoce la misión de Arcade Vault y escríbenos: sugerencias, propuestas de juegos o un saludo.",
+  description:
+    "Conoce la misión de Arcade Vault y escríbenos: sugerencias, propuestas de juegos o un saludo.",
 };
 
 const HIGHLIGHTS: { i: HighlightKind; t: string; c: string }[] = [
   { i: "HEART", t: "HECHO CON ❤️ PARA JUGADORES", c: "magenta" },
-  { i: "BROWSER", t: "JUEGOS EN HTML — CORREN EN CUALQUIER NAVEGADOR", c: "cyan" },
+  {
+    i: "BROWSER",
+    t: "JUEGOS EN HTML — CORREN EN CUALQUIER NAVEGADOR",
+    c: "cyan",
+  },
   { i: "PLANT", t: "PROYECTO EN CONSTANTE CRECIMIENTO", c: "green" },
 ];
 
@@ -24,8 +31,10 @@ export default function AboutPage() {
         <div className="kicker pixel neon-yellow">▸ ACERCA DE</div>
         <h1 className="about-title">ACERCA DE ARCADE VAULT</h1>
         <p className="about-mission">
-          ARCADE VAULT nació del amor por los videojuegos clásicos. Nuestra misión es preservar y celebrar los
-          arcades que definieron una generación, haciéndolos accesibles para todos, en cualquier lugar y sin costo.
+          ARCADE VAULT nació del amor por los videojuegos clásicos. Nuestra
+          misión es preservar y celebrar los arcades que definieron una
+          generación, haciéndolos accesibles para todos, en cualquier lugar y
+          sin costo.
         </p>
         <div className="highlight-row">
           {HIGHLIGHTS.map((h) => (
@@ -55,7 +64,8 @@ export default function AboutPage() {
             <div className="kicker pixel neon-cyan">▸ CONTACTO</div>
             <h2 className="contact-title">CONTÁCTANOS</h2>
             <p className="contact-sub">
-              ¿Tienes alguna sugerencia, quieres proponer un juego, o simplemente quieres saludar? Escríbenos.
+              ¿Tienes alguna sugerencia, quieres proponer un juego, o
+              simplemente quieres saludar? Escríbenos.
             </p>
             <div className="contact-tips">
               <div className="tip">

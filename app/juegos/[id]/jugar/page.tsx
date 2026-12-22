@@ -11,10 +11,14 @@ export async function generateMetadata({
   params,
 }: PageProps<"/juegos/[id]/jugar">): Promise<Metadata> {
   const game = getGame((await params).id);
-  return { title: game ? `Jugando ${game.title} · ARCADE VAULT` : "ARCADE VAULT" };
+  return {
+    title: game ? `Jugando ${game.title} · ARCADE VAULT` : "ARCADE VAULT",
+  };
 }
 
-export default async function PlayPage({ params }: PageProps<"/juegos/[id]/jugar">) {
+export default async function PlayPage({
+  params,
+}: PageProps<"/juegos/[id]/jugar">) {
   const game = getGame((await params).id);
   if (!game) notFound();
 
