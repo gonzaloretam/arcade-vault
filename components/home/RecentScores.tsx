@@ -1,20 +1,29 @@
 "use client";
 
+import ScoresNotice from "@/components/ScoresNotice";
 import { formatScore, getGame } from "@/lib/games";
 import { relativeDay } from "@/lib/format";
-import { useRecentScores, useToday } from "@/lib/storage";
+import { fetchRecentScores } from "@/lib/scores";
+import { useToday } from "@/lib/storage";
+import { useRemote } from "@/lib/use-remote";
+
+const load = () => fetchRecentScores(7);
 
 /** 7 puntuaciones más recientes de todos los juegos. */
 export default function RecentScores() {
-  const rows = useRecentScores(7);
+  const rows = useRemote(load);
   const today = useToday();
+
+  if (rows.status !== "ready") return <ScoresNotice state={rows} />;
+  if (!rows.data.length) return <ScoresNotice state={{ status: "empty" }} />;
+
   return (
     <ul className="ticker">
-      {rows.map((r, i) => {
+      {rows.data.map((r, i) => {
         const game = getGame(r.gameId);
         return (
           <li
-            key={`${r.gameId}-${r.name}-${r.date}-${r.score}-${i}`}
+            key={r.id}
             className="tick-row"
             style={{ animationDelay: `${i * 60}ms` }}
           >

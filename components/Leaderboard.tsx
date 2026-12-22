@@ -1,7 +1,10 @@
 "use client";
 
+import { useCallback } from "react";
+import ScoresNotice from "@/components/ScoresNotice";
 import { formatScore, type GameId } from "@/lib/games";
-import { useRanking } from "@/lib/storage";
+import { fetchLeaderboard } from "@/lib/scores";
+import { useRemote } from "@/lib/use-remote";
 import { useUser } from "@/lib/use-user";
 
 type Props = {
@@ -19,10 +22,15 @@ export default function Leaderboard({
   highlightMe = false,
   variant = "compact",
 }: Props) {
-  const ranking = useRanking(gameId);
+  const ranking = useRemote(
+    useCallback(() => fetchLeaderboard(gameId), [gameId]),
+  );
   const user = useUser();
   const full = variant === "full";
   const delay = full ? 80 : 70;
+
+  if (ranking.status !== "ready") return <ScoresNotice state={ranking} />;
+  if (!ranking.data.length) return <ScoresNotice state={{ status: "empty" }} />;
 
   return (
     <table className="lb">
@@ -35,17 +43,17 @@ export default function Leaderboard({
         </tr>
       </thead>
       <tbody>
-        {ranking.map((entry, i) => {
+        {ranking.data.map((entry, i) => {
           const classes = [
             i < 3 ? `r${i + 1}` : "",
-            highlightMe && user && entry.name === user.name ? "me" : "",
+            highlightMe && entry.userId === user?.id ? "me" : "",
             animate ? "ani" : "",
           ]
             .filter(Boolean)
             .join(" ");
           return (
             <tr
-              key={`${gameId}-${i}-${entry.name}-${entry.score}`}
+              key={entry.userId}
               className={classes || undefined}
               style={animate ? { animationDelay: `${i * delay}ms` } : undefined}
             >

@@ -1,26 +1,57 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useCallback } from "react";
 import Leaderboard from "@/components/Leaderboard";
-import { formatScore, GAMES, getGame, type GameId } from "@/lib/games";
+import ScoresNotice from "@/components/ScoresNotice";
+import { isPlayable } from "@/games/registry";
+import { formatScore, GAMES, type GameId } from "@/lib/games";
+import { fetchMyBest } from "@/lib/scores";
 import { useBest } from "@/lib/storage";
+import { useRemote } from "@/lib/use-remote";
 import { useUser } from "@/lib/use-user";
+
+const PLAYABLE = GAMES.filter((g) => isPlayable(g.id));
+
+function UserBest({ gameId, userId }: { gameId: GameId; userId: string }) {
+  const best = useRemote(
+    useCallback(() => fetchMyBest(gameId, userId), [gameId, userId]),
+  );
+
+  if (best.status !== "ready") return <ScoresNotice state={best} />;
+  if (!best.data) return "AÚN NO TIENES MARCA EN ESTE JUEGO.";
+  return (
+    <>
+      TU MEJOR MARCA:{" "}
+      <span style={{ color: "var(--mg)" }}>{formatScore(best.data.score)}</span>
+      {" · "}PUESTO #{best.data.rank}
+    </>
+  );
+}
+
+function GuestBest({ gameId }: { gameId: GameId }) {
+  const best = useBest(gameId);
+
+  if (!best) return "INICIA SESIÓN PARA COMPETIR EN EL RANKING";
+  return (
+    <>
+      TU MEJOR MARCA EN ESTE NAVEGADOR:{" "}
+      <span style={{ color: "var(--mg)" }}>{formatScore(best)}</span>
+    </>
+  );
+}
 
 function MyBest({ gameId }: { gameId: GameId }) {
   const user = useUser();
-  const best = useBest(gameId, user?.name);
 
   return (
-    <p className="hiscore" style={{ marginTop: 16 }}>
+    <div className="hiscore" style={{ marginTop: 16 }}>
       {user ? (
-        <>
-          TU MEJOR MARCA:{" "}
-          <span style={{ color: "var(--mg)" }}>{formatScore(best)}</span>
-        </>
+        <UserBest gameId={gameId} userId={user.id} />
       ) : (
-        "INICIA SESIÓN PARA VER TU MEJOR MARCA"
+        <GuestBest gameId={gameId} />
       )}
-    </p>
+    </div>
   );
 }
 
@@ -28,13 +59,14 @@ export default function HallOfFame() {
   const searchParams = useSearchParams();
   const pathname = usePathname();
   const router = useRouter();
-  const gameId: GameId =
-    getGame(searchParams.get("juego") ?? "")?.id ?? "snake";
+  const requested = searchParams.get("juego");
+  // Ausente, desconocido o PRÓXIMAMENTE: el primero jugable.
+  const gameId = (PLAYABLE.find((g) => g.id === requested) ?? PLAYABLE[0]).id;
 
   return (
     <>
       <div className="tabs" role="tablist" aria-label="Juegos">
-        {GAMES.map((g) => (
+        {PLAYABLE.map((g) => (
           <button
             key={g.id}
             type="button"

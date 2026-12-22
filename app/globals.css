@@ -433,6 +433,11 @@
     padding: 3px 6px;
     align-self: flex-start;
   }
+  .tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
   .hiscore {
     font-family: var(--font-pixel);
     font-size: 8px;
@@ -503,6 +508,20 @@
   }
   .lb tr.ani {
     animation: var(--animate-row-in);
+  }
+
+  /* --- Lista de puntuaciones vacía o con error --- */
+  .scores-notice {
+    margin: 0;
+    padding: 24px 12px;
+    text-align: center;
+    font-family: var(--font-pixel);
+    font-size: 9px;
+    line-height: 1.8;
+    color: var(--dim);
+  }
+  .scores-notice p {
+    margin: 0 0 14px;
   }
 
   /* --- Utilidades de layout --- */
@@ -2077,6 +2096,565 @@
   }
   80% {
     transform: translateX(4px);
+  }
+}
+
+/* ===================== DEMOS DE JUEGOS PRÓXIMAMENTE (components/previews) =====================
+   Solo transform y opacity. El cuadro fijo está en los atributos SVG de cada escena. */
+@layer components {
+  .tag.soon {
+    color: var(--mg);
+    border-color: var(--mg);
+  }
+  .mini-soon {
+    margin-top: 8px;
+    font-size: 11px;
+    color: var(--mg);
+  }
+  .preview {
+    padding: 16px;
+    border-radius: 26px;
+    box-shadow:
+      0 0 0 3px #000,
+      0 0 32px color-mix(in srgb, var(--c) 35%, transparent),
+      inset 0 0 20px #000;
+  }
+  .preview .crt-screen {
+    box-shadow: inset 0 0 60px color-mix(in srgb, var(--c) 22%, transparent);
+  }
+  .preview svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Snake: 54 celdas a 0,13 s */
+  .pv-snake {
+    animation: pv-snake 7.02s infinite;
+  }
+  .pv-apple {
+    animation: pv-apple 7.02s step-end infinite;
+  }
+  .pv-pop {
+    font-family: var(--font-pixel);
+    font-size: 6px;
+    fill: var(--ye);
+    animation: pv-pop 7.02s infinite;
+  }
+
+  /* Arkanoid */
+  .pv-ball {
+    animation: pv-ball 5.6s linear infinite;
+  }
+  .pv-paddle {
+    animation: pv-paddle 5.6s ease-in-out infinite;
+  }
+  .pv-brick-1 {
+    animation: pv-brick-1 5.6s infinite;
+  }
+  .pv-brick-2 {
+    animation: pv-brick-2 5.6s infinite;
+  }
+  .pv-brick-3 {
+    animation: pv-brick-3 5.6s infinite;
+  }
+  .pv-brick-4 {
+    animation: pv-brick-4 5.6s infinite;
+  }
+
+  /* Tetris */
+  .pv-board {
+    animation: pv-board 7s infinite;
+  }
+  .pv-z {
+    animation: pv-z 7s infinite;
+  }
+  .pv-o {
+    animation: pv-o 7s infinite;
+  }
+  .pv-line {
+    animation: pv-line 7s step-end infinite;
+  }
+  .pv-drop {
+    animation: pv-drop 7s step-end infinite;
+  }
+
+  /* Pac-Man */
+  .pv-run {
+    animation: pv-run 6s linear infinite;
+  }
+  .pv-jaw-top {
+    animation: pv-jaw-top 0.36s ease-in-out infinite alternate;
+  }
+  .pv-jaw-bottom {
+    animation: pv-jaw-bottom 0.36s ease-in-out infinite alternate;
+  }
+  .pv-dot {
+    animation: pv-dot 6s step-end infinite;
+  }
+
+  /* Space Invaders: la formación avanza cada 0,64 s y cambia de patas */
+  .pv-march {
+    animation: pv-march 8s step-end infinite;
+  }
+  .pv-legs {
+    animation: pv-legs 1.28s step-end infinite;
+  }
+  .pv-legs.alt {
+    animation-delay: -0.64s;
+  }
+  .pv-ship {
+    animation: pv-ship 8s linear infinite;
+  }
+  .pv-shot-1 {
+    animation: pv-shot-1 8s linear infinite;
+  }
+  .pv-shot-2 {
+    animation: pv-shot-2 8s linear infinite;
+  }
+  .pv-hit-1 {
+    animation: pv-hit-1 8s step-end infinite;
+  }
+  .pv-hit-2 {
+    animation: pv-hit-2 8s step-end infinite;
+  }
+  .pv-blast-1 {
+    animation: pv-blast-1 8s step-end infinite;
+  }
+  .pv-blast-2 {
+    animation: pv-blast-2 8s step-end infinite;
+  }
+}
+
+/* Mismas esquinas que CORNERS en SnakeScene.tsx */
+@keyframes pv-snake {
+  0% {
+    transform: translate(0px, 0px);
+    animation-timing-function: steps(10);
+  }
+  18.519% {
+    transform: translate(80px, 0px);
+    animation-timing-function: steps(3);
+  }
+  24.074% {
+    transform: translate(80px, 24px);
+    animation-timing-function: steps(5);
+  }
+  33.333% {
+    transform: translate(40px, 24px);
+    animation-timing-function: steps(3);
+  }
+  38.889% {
+    transform: translate(40px, 48px);
+    animation-timing-function: steps(8);
+  }
+  53.704% {
+    transform: translate(104px, 48px);
+    animation-timing-function: steps(3);
+  }
+  59.259% {
+    transform: translate(104px, 72px);
+    animation-timing-function: steps(13);
+  }
+  83.333% {
+    transform: translate(0px, 72px);
+    animation-timing-function: steps(9);
+  }
+  100% {
+    transform: translate(0px, 0px);
+  }
+}
+/* La cabeza llega a la manzana en la celda 30 de 54 */
+@keyframes pv-apple {
+  0% {
+    opacity: 1;
+  }
+  55.556% {
+    opacity: 0;
+  }
+  85% {
+    opacity: 1;
+  }
+}
+@keyframes pv-pop {
+  0%,
+  55.5% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  56% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  68%,
+  100% {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes pv-ball {
+  0%,
+  100% {
+    transform: translate(39px, 102px);
+  }
+  11.84% {
+    transform: translate(63px, 38px);
+  }
+  23.69% {
+    transform: translate(87px, 102px);
+  }
+  35.53% {
+    transform: translate(111px, 38px);
+  }
+  47.37% {
+    transform: translate(135px, 102px);
+  }
+  60.64% {
+    transform: translate(109px, 30px);
+  }
+  73.9% {
+    transform: translate(83px, 102px);
+  }
+  86.95% {
+    transform: translate(61px, 30px);
+  }
+}
+@keyframes pv-paddle {
+  0%,
+  100% {
+    transform: translateX(39px);
+  }
+  23.69% {
+    transform: translateX(87px);
+  }
+  47.37% {
+    transform: translateX(135px);
+  }
+  73.9% {
+    transform: translateX(83px);
+  }
+}
+@keyframes pv-brick-1 {
+  0%,
+  11.84% {
+    opacity: 1;
+  }
+  11.85%,
+  97% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes pv-brick-2 {
+  0%,
+  35.53% {
+    opacity: 1;
+  }
+  35.54%,
+  97% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes pv-brick-3 {
+  0%,
+  60.64% {
+    opacity: 1;
+  }
+  60.65%,
+  97% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes pv-brick-4 {
+  0%,
+  86.95% {
+    opacity: 1;
+  }
+  86.96%,
+  97% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes pv-board {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  3%,
+  96% {
+    opacity: 1;
+  }
+}
+@keyframes pv-z {
+  0% {
+    transform: translateY(-88px);
+    animation-timing-function: steps(11);
+  }
+  32%,
+  100% {
+    transform: translateY(0);
+  }
+}
+@keyframes pv-o {
+  0% {
+    opacity: 0;
+    transform: translateY(-96px);
+    animation-timing-function: step-end;
+  }
+  36% {
+    opacity: 1;
+    transform: translateY(-96px);
+    animation-timing-function: steps(12);
+  }
+  68%,
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes pv-line {
+  0% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 0.2;
+  }
+  73% {
+    opacity: 1;
+  }
+  76% {
+    opacity: 0.2;
+  }
+  79% {
+    opacity: 1;
+  }
+  82%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes pv-drop {
+  0% {
+    transform: translateY(0);
+  }
+  85%,
+  100% {
+    transform: translateY(8px);
+  }
+}
+
+@keyframes pv-run {
+  from {
+    transform: translate(-12px, 60px);
+  }
+  to {
+    transform: translate(212px, 60px);
+  }
+}
+@keyframes pv-jaw-top {
+  from {
+    transform: rotate(-38deg);
+  }
+  to {
+    transform: rotate(0);
+  }
+}
+@keyframes pv-jaw-bottom {
+  from {
+    transform: rotate(38deg);
+  }
+  to {
+    transform: rotate(0);
+  }
+}
+/* Cada punto empieza el ciclo cuando Pac-Man lo come */
+@keyframes pv-dot {
+  0% {
+    opacity: 0;
+  }
+  45%,
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes pv-march {
+  0% {
+    transform: translate(0px, 0px);
+    opacity: 1;
+  }
+  8% {
+    transform: translate(8px, 0px);
+    opacity: 1;
+  }
+  16% {
+    transform: translate(16px, 0px);
+    opacity: 1;
+  }
+  24% {
+    transform: translate(24px, 0px);
+    opacity: 1;
+  }
+  32% {
+    transform: translate(32px, 0px);
+    opacity: 1;
+  }
+  40% {
+    transform: translate(32px, 8px);
+    opacity: 1;
+  }
+  48% {
+    transform: translate(24px, 8px);
+    opacity: 1;
+  }
+  56% {
+    transform: translate(16px, 8px);
+    opacity: 1;
+  }
+  64% {
+    transform: translate(8px, 8px);
+    opacity: 1;
+  }
+  72% {
+    transform: translate(0px, 8px);
+    opacity: 1;
+  }
+  80% {
+    transform: translate(0px, 16px);
+    opacity: 1;
+  }
+  88% {
+    transform: translate(8px, 16px);
+    opacity: 1;
+  }
+  97%,
+  100% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+}
+@keyframes pv-legs {
+  0% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes pv-ship {
+  0%,
+  100% {
+    transform: translateX(110px);
+  }
+  14%,
+  20% {
+    transform: translateX(85.5px);
+  }
+  55%,
+  61% {
+    transform: translateX(33.5px);
+  }
+}
+@keyframes pv-shot-1 {
+  0%,
+  17.99% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  18% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  28% {
+    opacity: 1;
+    transform: translateY(-48px);
+  }
+  28.01%,
+  100% {
+    opacity: 0;
+    transform: translateY(-48px);
+  }
+}
+@keyframes pv-shot-2 {
+  0%,
+  58.99% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  59% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  68% {
+    opacity: 1;
+    transform: translateY(-40px);
+  }
+  68.01%,
+  100% {
+    opacity: 0;
+    transform: translateY(-40px);
+  }
+}
+@keyframes pv-hit-1 {
+  0%,
+  28% {
+    opacity: 1;
+  }
+  28.01%,
+  99% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes pv-hit-2 {
+  0%,
+  68% {
+    opacity: 1;
+  }
+  68.01%,
+  99% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes pv-blast-1 {
+  0% {
+    opacity: 0;
+  }
+  28% {
+    opacity: 1;
+  }
+  33% {
+    opacity: 0;
+  }
+}
+@keyframes pv-blast-2 {
+  0% {
+    opacity: 0;
+  }
+  68% {
+    opacity: 1;
+  }
+  73% {
+    opacity: 0;
   }
 }
 

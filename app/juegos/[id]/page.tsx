@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { CSSProperties } from "react";
 import Leaderboard from "@/components/Leaderboard";
+import GamePreview from "@/components/previews/GamePreview";
+import { isPlayable } from "@/games/registry";
 import { GAMES, getGame } from "@/lib/games";
 
 export function generateStaticParams() {
@@ -21,6 +23,7 @@ export default async function GameDetailPage({
 }: PageProps<"/juegos/[id]">) {
   const game = getGame((await params).id);
   if (!game) notFound();
+  const playable = isPlayable(game.id);
 
   return (
     <main className="page">
@@ -28,25 +31,34 @@ export default async function GameDetailPage({
         <div>
           <h1>{game.title}</h1>
           <p style={{ fontSize: 18, maxWidth: "60ch" }}>{game.long}</p>
-          <p className="tag" style={{ display: "inline-block" }}>
-            {game.category}
-          </p>
+          <div className="tag-row">
+            <span className="tag">{game.category}</span>
+            {!playable && <span className="tag soon">PRÓXIMAMENTE</span>}
+          </div>
           <div className="btn-row">
-            <Link
-              className="btn btn-y btn-pulse"
-              href={`/juegos/${game.id}/jugar`}
-            >
-              JUGAR AHORA
-            </Link>
+            {playable && (
+              <Link
+                className="btn btn-y btn-pulse"
+                href={`/juegos/${game.id}/jugar`}
+              >
+                JUGAR AHORA
+              </Link>
+            )}
             <Link className="btn btn-m" href="/games">
               VOLVER AL VAULT
             </Link>
           </div>
         </div>
-        <aside className="pnl">
-          <h2>MEJORES PUNTUACIONES</h2>
-          <Leaderboard gameId={game.id} variant="compact" />
-        </aside>
+        {playable ? (
+          <aside className="pnl">
+            <h2>MEJORES PUNTUACIONES</h2>
+            <Leaderboard gameId={game.id} variant="compact" />
+          </aside>
+        ) : (
+          <aside>
+            <GamePreview game={game} />
+          </aside>
+        )}
       </div>
     </main>
   );
