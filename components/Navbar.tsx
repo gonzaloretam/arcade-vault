@@ -6,7 +6,12 @@ import { Suspense, useState } from "react";
 import { setUser, useUser } from "@/lib/storage";
 
 const LINKS = [
-  { href: "/", label: "Biblioteca", match: (p: string) => p === "/" || p.startsWith("/juegos") },
+  { href: "/", label: "Inicio", match: (p: string) => p === "/" },
+  {
+    href: "/games",
+    label: "Biblioteca",
+    match: (p: string) => p.startsWith("/games") || p.startsWith("/juegos"),
+  },
   { href: "/salon-de-la-fama", label: "Salón de la Fama", match: (p: string) => p.startsWith("/salon-de-la-fama") },
 ] as const;
 
