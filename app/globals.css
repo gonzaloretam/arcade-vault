@@ -640,6 +640,91 @@
     color: var(--dim);
   }
 
+  /* --- Capas del reproductor: inicio y pausa --- */
+  .crt-screen canvas:focus-visible {
+    outline: none;
+  }
+  .crt-start {
+    background: #000;
+    gap: 22px;
+  }
+  .crt-pause {
+    background: rgb(0 0 0 / 0.7);
+  }
+  .crt-title {
+    margin: 0;
+    font-size: clamp(16px, 4.5vw, 30px);
+    line-height: 1.2;
+    color: var(--ye);
+    text-shadow: 0 0 14px rgb(245 255 0 / 0.6);
+  }
+  .crt-controls {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+  }
+  .crt-controls > div {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 16px;
+  }
+  .crt-controls dt {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+  .crt-controls dd {
+    margin: 0;
+    text-align: left;
+    color: var(--tx);
+  }
+  .crt-controls kbd {
+    min-width: 30px;
+    padding: 5px 8px 4px;
+    border: 1px solid var(--cy);
+    border-bottom-width: 4px;
+    border-radius: 5px;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+    color: var(--cy);
+  }
+  .crt-placeholder .crt-keyboard-note {
+    display: none;
+    color: var(--ye);
+  }
+  @media (hover: none) and (pointer: coarse) {
+    .crt-placeholder .crt-keyboard-note {
+      display: block;
+    }
+  }
+  @media (max-width: 600px) {
+    .crt-start {
+      gap: 8px;
+      padding: 8px;
+    }
+    .crt-start .btn {
+      padding: 8px 14px;
+    }
+    .crt-controls {
+      gap: 4px;
+    }
+    .crt-controls dd,
+    .crt-start p {
+      font-size: 12px;
+      line-height: 1.3;
+    }
+    .crt-controls kbd {
+      min-width: 24px;
+      padding: 1px 6px;
+      border-bottom-width: 3px;
+      font-size: 12px;
+    }
+  }
+
   /* --- Modal (fin del juego) --- */
   .modal {
     position: fixed;
