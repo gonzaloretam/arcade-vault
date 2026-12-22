@@ -1,0 +1,9 @@
+# Prettier ya respeta .gitignore
+package-lock.json
+skills-lock.json
+# Lo reescribe `next dev`
+AGENTS.md
+# Skills de terceros y plantillas de referencia
+.agents/
+.claude/skills/
+references/
