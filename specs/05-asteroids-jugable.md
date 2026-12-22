@@ -1,6 +1,6 @@
 # SPEC 05 — Asteroids: primer juego jugable
 
-> **Estado:** Approved
+> **Estado:** Implemented
 > **Depende de:** SPEC 01, SPEC 04
 > **Fecha:** 2026-12-22
 > **Objetivo:** Hacer jugable Asteroids en `/juegos/asteroids/jugar`, portando `references/templates/started-games/02-asteroids` a TypeScript sobre una estructura de carpetas por juego que sirva para los siguientes.
