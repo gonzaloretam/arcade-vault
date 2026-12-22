@@ -11,7 +11,7 @@ export default function AuthForm() {
 
   const signIn = (name: string) => {
     setUser({ name: name.toUpperCase().slice(0, 12) });
-    router.push("/");
+    router.push("/games");
   };
 
   const onSubmit = (e: FormEvent<HTMLFormElement>) => {
@@ -77,7 +77,7 @@ export default function AuthForm() {
         </button>
       </div>
       <div className="btn-row" style={{ justifyContent: "center" }}>
-        <Link className="btn btn-m" href="/">
+        <Link className="btn btn-m" href="/games">
           JUGAR COMO INVITADO
         </Link>
       </div>

@@ -7,7 +7,7 @@ export default function NotFound() {
         <h1>404</h1>
         <h2>NIVEL NO ENCONTRADO</h2>
         <p>¿CONTINUAR?</p>
-        <Link href="/" className="btn btn-y">
+        <Link href="/games" className="btn btn-y">
           VOLVER AL VAULT
         </Link>
       </section>

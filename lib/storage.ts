@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { SEED_SCORES, type GameId, type ScoreEntry } from "@/lib/games";
+import { GAMES, SEED_SCORES, type GameId, type ScoreEntry } from "@/lib/games";
 
 export type User = { name: string };
 
@@ -105,6 +105,94 @@ export function getBest(gameId: GameId, name?: string): number {
     .reduce((max, s) => Math.max(max, s.score), 0);
 }
 
+/* ---------- Agregados de todos los juegos (home) ---------- */
+
+export type RecentScore = ScoreEntry & { gameId: GameId };
+export type PlayerTotal = { name: string; total: number };
+
+const GAME_IDS = GAMES.map((g) => g.id);
+
+/** Referencias a los guardados locales de cada juego; misma tupla → mismo resultado memoizado. */
+function localLists(): ScoreEntry[][] {
+  return GAME_IDS.map((id) => getScores(id));
+}
+
+/** Memo con slot fijo para el seed (sin locales) y otro para el último estado local. */
+function memoByLocals<T>(compute: (locals: ScoreEntry[][]) => T) {
+  let seedValue: { value: T } | null = null;
+  let last: { locals: ScoreEntry[][]; value: T } | null = null;
+  return (locals: ScoreEntry[][]): T => {
+    if (locals.every((l) => l === EMPTY)) {
+      seedValue ??= { value: compute(locals) };
+      return seedValue.value;
+    }
+    if (last && last.locals.every((l, i) => l === locals[i])) return last.value;
+    const value = compute(locals);
+    last = { locals, value };
+    return value;
+  };
+}
+
+function allScores(locals: ScoreEntry[][]): RecentScore[] {
+  return GAME_IDS.flatMap((gameId, i) =>
+    [...SEED_SCORES[gameId], ...locals[i]].map((s) => ({ ...s, gameId })),
+  );
+}
+
+const computeRecent = memoByLocals((locals) =>
+  allScores(locals).sort((a, b) => b.date.localeCompare(a.date) || b.score - a.score),
+);
+
+const computeTopPlayers = memoByLocals((locals) => {
+  const best = new Map<string, number>(); // clave "gameId|name" → mejor score
+  for (const s of allScores(locals)) {
+    if (s.guest || s.name === "INVITADO") continue;
+    const key = `${s.gameId}|${s.name}`;
+    best.set(key, Math.max(best.get(key) ?? 0, s.score));
+  }
+  const totals = new Map<string, number>();
+  for (const [key, score] of best) {
+    const name = key.slice(key.indexOf("|") + 1);
+    totals.set(name, (totals.get(name) ?? 0) + score);
+  }
+  return [...totals]
+    .map(([name, total]) => ({ name, total }))
+    .sort((a, b) => b.total - a.total);
+});
+
+const computeTotalPlays = memoByLocals((locals) => allScores(locals).length);
+
+const SEED_LOCALS = GAME_IDS.map(() => EMPTY);
+
+const sliceCache = new Map<string, { src: unknown; value: unknown }>();
+
+/** slice memoizado: misma fuente y límite → misma referencia (requisito de useSyncExternalStore). */
+function memoSlice<T>(tag: string, src: T[], limit: number): T[] {
+  const key = `${tag}:${limit}`;
+  const hit = sliceCache.get(key);
+  if (hit && hit.src === src) return hit.value as T[];
+  const value = src.slice(0, limit);
+  sliceCache.set(key, { src, value });
+  return value;
+}
+
+/** Seed + locales de todos los juegos, descendente por fecha (desempate: mayor score). */
+export function getRecentScores(limit: number, locals = localLists()): RecentScore[] {
+  const src = computeRecent(locals);
+  return memoSlice(src === computeRecent(SEED_LOCALS) ? "recent-seed" : "recent", src, limit);
+}
+
+/** Por jugador (sin invitados): suma de su mejor score en cada juego, descendente. */
+export function getTopPlayers(limit: number, locals = localLists()): PlayerTotal[] {
+  const src = computeTopPlayers(locals);
+  return memoSlice(src === computeTopPlayers(SEED_LOCALS) ? "top-seed" : "top", src, limit);
+}
+
+/** Cantidad total de puntuaciones registradas (seed + locales). */
+export function getTotalPlays(locals = localLists()): number {
+  return computeTotalPlays(locals);
+}
+
 /* ---------- Hooks ---------- */
 
 function subscribe(onChange: () => void) {
@@ -133,5 +221,39 @@ export function useBest(gameId: GameId, name?: string): number {
     subscribe,
     () => getBest(gameId, name),
     () => 0,
+  );
+}
+
+export function useRecentScores(limit: number): RecentScore[] {
+  return useSyncExternalStore(
+    subscribe,
+    () => getRecentScores(limit),
+    () => getRecentScores(limit, SEED_LOCALS),
+  );
+}
+
+export function useTopPlayers(limit: number): PlayerTotal[] {
+  return useSyncExternalStore(
+    subscribe,
+    () => getTopPlayers(limit),
+    () => getTopPlayers(limit, SEED_LOCALS),
+  );
+}
+
+export function useTotalPlays(): number {
+  return useSyncExternalStore(
+    subscribe,
+    () => getTotalPlays(),
+    () => getTotalPlays(SEED_LOCALS),
+  );
+}
+
+/** Fecha de hoy (YYYY-MM-DD) solo en cliente; null en servidor/hidratación. */
+const noopSubscribe = () => () => {};
+export function useToday(): string | null {
+  return useSyncExternalStore(
+    noopSubscribe,
+    () => new Date().toISOString().slice(0, 10),
+    () => null,
   );
 }
