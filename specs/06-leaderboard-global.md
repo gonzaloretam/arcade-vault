@@ -1,6 +1,6 @@
 # SPEC 06 — Leaderboard global y tabla de juegos
 
-> **Estado:** Approved
+> **Estado:** Implemented
 > **Depende de:** SPEC 01, SPEC 02, SPEC 04, SPEC 05
 > **Fecha:** 2026-12-22
 > **Objetivo:** Reemplazar el ranking ficticio por un leaderboard global en Supabase, respaldado por una tabla de juegos que solo contiene los juegos jugables.
