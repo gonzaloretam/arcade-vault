@@ -1,0 +1,81 @@
+import type { Metadata } from "next";
+import ContactForm from "@/components/about/ContactForm";
+import HighlightIcon, { type HighlightKind } from "@/components/about/HighlightIcon";
+import Reveal from "@/components/home/Reveal";
+
+export const metadata: Metadata = {
+  title: "Acerca de · ARCADE VAULT",
+  description: "Conoce la misión de Arcade Vault y escríbenos: sugerencias, propuestas de juegos o un saludo.",
+};
+
+const HIGHLIGHTS: { i: HighlightKind; t: string; c: string }[] = [
+  { i: "HEART", t: "HECHO CON ❤️ PARA JUGADORES", c: "magenta" },
+  { i: "BROWSER", t: "JUEGOS EN HTML — CORREN EN CUALQUIER NAVEGADOR", c: "cyan" },
+  { i: "PLANT", t: "PROYECTO EN CONSTANTE CRECIMIENTO", c: "green" },
+];
+
+const DIVIDER_PIXELS = 24;
+
+export default function AboutPage() {
+  return (
+    <main className="about">
+      {/* HERO */}
+      <section className="about-hero">
+        <div className="kicker pixel neon-yellow">▸ ACERCA DE</div>
+        <h1 className="about-title">ACERCA DE ARCADE VAULT</h1>
+        <p className="about-mission">
+          ARCADE VAULT nació del amor por los videojuegos clásicos. Nuestra misión es preservar y celebrar los
+          arcades que definieron una generación, haciéndolos accesibles para todos, en cualquier lugar y sin costo.
+        </p>
+        <div className="highlight-row">
+          {HIGHLIGHTS.map((h) => (
+            <div key={h.i} className={`highlight ${h.c}`}>
+              <HighlightIcon kind={h.i} />
+              <div className="hl-text pixel">{h.t}</div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* DIVISOR */}
+      <Reveal className="about-divider" ariaHidden>
+        <div className="div-bar" />
+        <div className="div-pixels">
+          {Array.from({ length: DIVIDER_PIXELS }, (_, i) => (
+            <span key={i} style={{ animationDelay: `${i * 80}ms` }} />
+          ))}
+        </div>
+        <div className="div-bar" />
+      </Reveal>
+
+      {/* CONTACTO */}
+      <Reveal className="about-contact">
+        <div className="contact-grid">
+          <div className="contact-intro">
+            <div className="kicker pixel neon-cyan">▸ CONTACTO</div>
+            <h2 className="contact-title">CONTÁCTANOS</h2>
+            <p className="contact-sub">
+              ¿Tienes alguna sugerencia, quieres proponer un juego, o simplemente quieres saludar? Escríbenos.
+            </p>
+            <div className="contact-tips">
+              <div className="tip">
+                <span className="tip-led" />
+                RESPUESTA EN 24-48H
+              </div>
+              <div className="tip">
+                <span className="tip-led y" />
+                SUGERENCIAS BIENVENIDAS
+              </div>
+              <div className="tip">
+                <span className="tip-led m" />
+                SIN SPAM, JAMÁS
+              </div>
+            </div>
+          </div>
+
+          <ContactForm />
+        </div>
+      </Reveal>
+    </main>
+  );
+}

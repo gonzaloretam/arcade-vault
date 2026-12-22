@@ -13,6 +13,7 @@ const LINKS = [
     match: (p: string) => p.startsWith("/games") || p.startsWith("/juegos"),
   },
   { href: "/salon-de-la-fama", label: "Salón de la Fama", match: (p: string) => p.startsWith("/salon-de-la-fama") },
+  { href: "/about", label: "Acerca de", match: (p: string) => p === "/about" },
 ] as const;
 
 type LinkProps = { onNavigate: () => void };
