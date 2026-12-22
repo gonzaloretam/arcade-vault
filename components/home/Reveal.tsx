@@ -2,10 +2,10 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 
-type Props = { className: string; children: ReactNode };
+type Props = { className: string; children: ReactNode; ariaHidden?: boolean };
 
 /** <section> que recibe la clase `.in` al entrar en viewport (threshold 0.12). */
-export default function Reveal({ className, children }: Props) {
+export default function Reveal({ className, children, ariaHidden }: Props) {
   const ref = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -25,7 +25,7 @@ export default function Reveal({ className, children }: Props) {
   }, []);
 
   return (
-    <section ref={ref} className={`${className} reveal`}>
+    <section ref={ref} className={`${className} reveal`} aria-hidden={ariaHidden}>
       {children}
     </section>
   );
