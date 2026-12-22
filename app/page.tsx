@@ -1,3 +1,5 @@
+import GameLibrary from "@/components/GameLibrary";
+
 export default function Home() {
   return (
     <main className="page">
@@ -5,6 +7,7 @@ export default function Home() {
         <h1>ARCADE VAULT</h1>
         <p>INSERTA UNA MONEDA PARA JUGAR</p>
       </section>
+      <GameLibrary />
     </main>
   );
 }
