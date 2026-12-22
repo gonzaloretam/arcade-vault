@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import GameOverModal from "@/components/GameOverModal";
 import { formatScore, type Game } from "@/lib/games";
-import { useUser } from "@/lib/storage";
+import { useUser } from "@/lib/use-user";
 
 const INITIAL_HUD = { score: 0, lives: 3, level: 1 };
 

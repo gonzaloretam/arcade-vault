@@ -3,7 +3,8 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import Leaderboard from "@/components/Leaderboard";
 import { formatScore, GAMES, getGame, type GameId } from "@/lib/games";
-import { useBest, useUser } from "@/lib/storage";
+import { useBest } from "@/lib/storage";
+import { useUser } from "@/lib/use-user";
 
 function MyBest({ gameId }: { gameId: GameId }) {
   const user = useUser();

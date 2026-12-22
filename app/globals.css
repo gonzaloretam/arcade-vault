@@ -553,6 +553,16 @@
     width: 100%;
     margin-top: 6px;
   }
+  .auth-notice {
+    margin: 0;
+    font-family: var(--font-pixel);
+    font-size: 10px;
+    line-height: 1.6;
+    color: var(--mg);
+  }
+  .auth-notice.ok {
+    color: var(--cy);
+  }
   .auth-or {
     color: var(--dim);
     margin: 16px 0 10px;

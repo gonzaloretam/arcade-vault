@@ -1,7 +1,8 @@
 "use client";
 
 import { formatScore, type GameId } from "@/lib/games";
-import { useRanking, useUser } from "@/lib/storage";
+import { useRanking } from "@/lib/storage";
+import { useUser } from "@/lib/use-user";
 
 type Props = {
   gameId: GameId;
