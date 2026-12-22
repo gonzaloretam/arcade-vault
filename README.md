@@ -15,6 +15,26 @@ https://github.com/Klerith/fernando-skills
 npx skills@latest add Klerith/fernando-skills
 ```
 
+## Agregar un juego
+
+Cada juego vive en `games/<id>/`, donde `<id>` es su `id` en `lib/games.ts`. `games/asteroids/` sirve de ejemplo.
+
+1. Crea `games/<id>/` con el motor en TypeScript, sin React. Guarda todo el estado dentro de `create`.
+2. Exporta un `GameModule` (contrato en `games/types.ts`) desde `games/<id>/index.ts`: medidas, controles y `create`.
+3. Regístralo en `games/registry.ts`:
+
+   ```ts
+   tetris: () => import("@/games/tetris").then((m) => m.tetris),
+   ```
+
+El reproductor aporta la pantalla de inicio, el HUD, la pausa (botón, tecla P y pérdida de foco) y el fin de partida. Los juegos sin registrar muestran SIMULAR PARTIDA.
+
+El motor debe:
+
+- Llamar a `onHud` solo cuando cambie un valor y a `onGameOver` una vez por partida.
+- Detener el bucle, quitar los listeners y olvidar las teclas pulsadas en `pause` y `destroy`.
+- Soportar varias llamadas a `destroy`: Strict Mode monta dos veces en desarrollo.
+
 ## Configuración
 
 El formulario de contacto de `/about` envía correos con [Resend](https://resend.com). Copia la plantilla y completa los valores:
