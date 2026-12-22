@@ -23,14 +23,12 @@ El formulario de contacto de `/about` envía correos con [Resend](https://resend
 cp .env.template .env.local
 ```
 
-| Variable         | Descripción                                                                      |
-| ---------------- | -------------------------------------------------------------------------------- |
-| `RESEND_API_KEY` | API key creada en https://resend.com/api-keys                                    |
-| `CONTACT_FROM`   | Remitente. En desarrollo: `Arcade Vault <onboarding@resend.dev>`                 |
-| `CONTACT_TO`     | Destinatario. Con el remitente sandbox debe ser el email de tu cuenta de Resend  |
+| Variable         | Descripción                                                                     |
+| ---------------- | ------------------------------------------------------------------------------- |
+| `RESEND_API_KEY` | API key creada en https://resend.com/api-keys                                   |
+| `CONTACT_FROM`   | Remitente. En desarrollo: `Arcade Vault <onboarding@resend.dev>`                |
+| `CONTACT_TO`     | Destinatario. Con el remitente sandbox debe ser el email de tu cuenta de Resend |
 
 - El sandbox `onboarding@resend.dev` solo entrega al email de la cuenta Resend; con otro destinatario responde 403.
 - Antes de publicar, verifica un dominio en Resend y cambia `CONTACT_FROM`.
 - Sin estas variables la app compila y funciona, pero el formulario muestra un error al enviar.
-
-# hola mundo
