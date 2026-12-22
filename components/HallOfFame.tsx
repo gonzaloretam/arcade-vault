@@ -13,7 +13,8 @@ function MyBest({ gameId }: { gameId: GameId }) {
     <p className="hiscore" style={{ marginTop: 16 }}>
       {user ? (
         <>
-          TU MEJOR MARCA: <span style={{ color: "var(--mg)" }}>{formatScore(best)}</span>
+          TU MEJOR MARCA:{" "}
+          <span style={{ color: "var(--mg)" }}>{formatScore(best)}</span>
         </>
       ) : (
         "INICIA SESIÓN PARA VER TU MEJOR MARCA"
@@ -26,7 +27,8 @@ export default function HallOfFame() {
   const searchParams = useSearchParams();
   const pathname = usePathname();
   const router = useRouter();
-  const gameId: GameId = getGame(searchParams.get("juego") ?? "")?.id ?? "snake";
+  const gameId: GameId =
+    getGame(searchParams.get("juego") ?? "")?.id ?? "snake";
 
   return (
     <>
@@ -38,14 +40,22 @@ export default function HallOfFame() {
             role="tab"
             aria-selected={g.id === gameId}
             className={`btn${g.id === gameId ? " on" : ""}`}
-            onClick={() => router.replace(`${pathname}?juego=${g.id}`, { scroll: false })}
+            onClick={() =>
+              router.replace(`${pathname}?juego=${g.id}`, { scroll: false })
+            }
           >
             {g.title}
           </button>
         ))}
       </div>
       <div className="pnl" role="tabpanel">
-        <Leaderboard key={gameId} gameId={gameId} variant="full" animate highlightMe />
+        <Leaderboard
+          key={gameId}
+          gameId={gameId}
+          variant="full"
+          animate
+          highlightMe
+        />
         <MyBest gameId={gameId} />
       </div>
     </>

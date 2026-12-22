@@ -65,8 +65,8 @@ export default function Player({ game }: { game: Game }) {
               {game.title.toUpperCase()}
             </h2>
             <p>
-              Este juego aún no está conectado al Vault. Simula una partida para probar el
-              marcador.
+              Este juego aún no está conectado al Vault. Simula una partida para
+              probar el marcador.
             </p>
             <div>
               <button type="button" className="btn btn-y" onClick={simulate}>
@@ -77,7 +77,12 @@ export default function Player({ game }: { game: Game }) {
         </div>
       </div>
       {finalScore !== null && (
-        <GameOverModal game={game} score={finalScore} user={user} onReplay={replay} />
+        <GameOverModal
+          game={game}
+          score={finalScore}
+          user={user}
+          onReplay={replay}
+        />
       )}
     </>
   );

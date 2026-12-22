@@ -13,7 +13,10 @@ export default function TopPlayers() {
     <ol className="top-list">
       {rows.map((r, i) => (
         <li key={r.name} className={`top-row ${RANK_CLASS[i] ?? ""}`}>
-          <span className="tp-bar" style={{ width: `calc((100% - 36px) * ${r.total / max})` }} />
+          <span
+            className="tp-bar"
+            style={{ width: `calc((100% - 36px) * ${r.total / max})` }}
+          />
           <span className="tp-rk">#{String(i + 1).padStart(2, "0")}</span>
           <span className="tp-p">{r.name}</span>
           <span className="tp-s">{formatScore(r.total)}</span>

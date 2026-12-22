@@ -45,7 +45,12 @@ export default function AuthForm() {
       <form onSubmit={onSubmit}>
         <label>
           Usuario
-          <input name="username" required maxLength={12} autoComplete="username" />
+          <input
+            name="username"
+            required
+            maxLength={12}
+            autoComplete="username"
+          />
         </label>
         {register && (
           <label>
@@ -69,10 +74,18 @@ export default function AuthForm() {
       </form>
       <div className="auth-or">— o continúa con —</div>
       <div className="auth-social">
-        <button type="button" className="btn" onClick={() => signIn("GOOGLE_USER")}>
+        <button
+          type="button"
+          className="btn"
+          onClick={() => signIn("GOOGLE_USER")}
+        >
           Google
         </button>
-        <button type="button" className="btn" onClick={() => signIn("GITHUB_USER")}>
+        <button
+          type="button"
+          className="btn"
+          onClick={() => signIn("GITHUB_USER")}
+        >
           GitHub
         </button>
       </div>

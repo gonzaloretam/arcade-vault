@@ -82,10 +82,16 @@ function buildRanking(seed: ScoreEntry[], local: ScoreEntry[]): ScoreEntry[] {
 }
 
 const SEED_RANKINGS = Object.fromEntries(
-  Object.entries(SEED_SCORES).map(([id, list]) => [id, buildRanking(list, EMPTY)]),
+  Object.entries(SEED_SCORES).map(([id, list]) => [
+    id,
+    buildRanking(list, EMPTY),
+  ]),
 ) as Record<GameId, ScoreEntry[]>;
 
-const rankingCache = new Map<GameId, { local: ScoreEntry[]; ranking: ScoreEntry[] }>();
+const rankingCache = new Map<
+  GameId,
+  { local: ScoreEntry[]; ranking: ScoreEntry[] }
+>();
 
 /** Seed + guardados locales, descendente por score, top 10. */
 export function getRanking(gameId: GameId): ScoreEntry[] {
@@ -140,7 +146,9 @@ function allScores(locals: ScoreEntry[][]): RecentScore[] {
 }
 
 const computeRecent = memoByLocals((locals) =>
-  allScores(locals).sort((a, b) => b.date.localeCompare(a.date) || b.score - a.score),
+  allScores(locals).sort(
+    (a, b) => b.date.localeCompare(a.date) || b.score - a.score,
+  ),
 );
 
 const computeTopPlayers = memoByLocals((locals) => {
@@ -177,15 +185,29 @@ function memoSlice<T>(tag: string, src: T[], limit: number): T[] {
 }
 
 /** Seed + locales de todos los juegos, descendente por fecha (desempate: mayor score). */
-export function getRecentScores(limit: number, locals = localLists()): RecentScore[] {
+export function getRecentScores(
+  limit: number,
+  locals = localLists(),
+): RecentScore[] {
   const src = computeRecent(locals);
-  return memoSlice(src === computeRecent(SEED_LOCALS) ? "recent-seed" : "recent", src, limit);
+  return memoSlice(
+    src === computeRecent(SEED_LOCALS) ? "recent-seed" : "recent",
+    src,
+    limit,
+  );
 }
 
 /** Por jugador (sin invitados): suma de su mejor score en cada juego, descendente. */
-export function getTopPlayers(limit: number, locals = localLists()): PlayerTotal[] {
+export function getTopPlayers(
+  limit: number,
+  locals = localLists(),
+): PlayerTotal[] {
   const src = computeTopPlayers(locals);
-  return memoSlice(src === computeTopPlayers(SEED_LOCALS) ? "top-seed" : "top", src, limit);
+  return memoSlice(
+    src === computeTopPlayers(SEED_LOCALS) ? "top-seed" : "top",
+    src,
+    limit,
+  );
 }
 
 /** Cantidad total de puntuaciones registradas (seed + locales). */

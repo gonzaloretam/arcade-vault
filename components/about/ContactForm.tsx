@@ -1,8 +1,19 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useTransition,
+  type FormEvent,
+} from "react";
 import { sendContact } from "@/app/about/actions";
-import { CONTACT_LIMITS, CONTACT_SEND_ERROR, validateContact, type ContactInput } from "@/lib/contact";
+import {
+  CONTACT_LIMITS,
+  CONTACT_SEND_ERROR,
+  validateContact,
+  type ContactInput,
+} from "@/lib/contact";
 
 const EMPTY: ContactInput = { name: "", email: "", msg: "", website: "" };
 const SHAKE_MS = 400;
@@ -17,7 +28,8 @@ export default function ContactForm() {
 
   useEffect(() => () => clearTimeout(shakeTimer.current), []);
 
-  const update = (patch: Partial<ContactInput>) => setForm((f) => ({ ...f, ...patch }));
+  const update = (patch: Partial<ContactInput>) =>
+    setForm((f) => ({ ...f, ...patch }));
 
   const onSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -34,7 +46,10 @@ export default function ContactForm() {
 
     startTransition(async () => {
       // La llamada misma puede fallar (sin red, deploy en curso): mismo error que un fallo de envío.
-      const result = await sendContact(form).catch(() => ({ ok: false as const, error: CONTACT_SEND_ERROR }));
+      const result = await sendContact(form).catch(() => ({
+        ok: false as const,
+        error: CONTACT_SEND_ERROR,
+      }));
       if (result.ok) setSentName(form.name.trim());
       else setError(result.error);
     });
@@ -58,7 +73,8 @@ export default function ContactForm() {
           </div>
           <div className="term-body">
             <div className="line">
-              <span className="prompt">vault@arcade:~$</span> ./send_message --to=team
+              <span className="prompt">vault@arcade:~$</span> ./send_message
+              --to=team
             </div>
             <div className="line dim">[OK] Conectando con servidor…</div>
             <div className="line dim">[OK] Validando contenido…</div>
@@ -79,7 +95,11 @@ export default function ContactForm() {
   }
 
   return (
-    <form className={`contact-form${shake ? " shake" : ""}`} onSubmit={onSubmit} noValidate>
+    <form
+      className={`contact-form${shake ? " shake" : ""}`}
+      onSubmit={onSubmit}
+      noValidate
+    >
       <div className="field">
         <label htmlFor="contact-name">NOMBRE</label>
         <input

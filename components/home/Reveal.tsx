@@ -25,7 +25,11 @@ export default function Reveal({ className, children, ariaHidden }: Props) {
   }, []);
 
   return (
-    <section ref={ref} className={`${className} reveal`} aria-hidden={ariaHidden}>
+    <section
+      ref={ref}
+      className={`${className} reveal`}
+      aria-hidden={ariaHidden}
+    >
       {children}
     </section>
   );
