@@ -99,6 +99,7 @@
     color: var(--tx);
     font-family: var(--font-mono);
     font-size: 16px;
+    line-height: normal;
     padding-top: env(safe-area-inset-top, 0px);
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
@@ -207,11 +208,6 @@
     color: var(--mg);
     text-shadow: 0 0 8px var(--mg);
   }
-  .burger {
-    display: none;
-    font-size: 20px;
-    padding: 8px 12px;
-  }
 
   /* --- Botones: .btn (cian) · .btn-m (magenta) · .btn-y (amarillo) --- */
   .btn {
@@ -224,7 +220,18 @@
     background: none;
     border: 2px solid var(--cy);
     padding: 12px 14px;
+    line-height: normal;
+    text-align: center;
     transition: 0.15s;
+  }
+  .nav-links .btn {
+    border-color: transparent;
+    border-bottom: 3px solid transparent;
+  }
+  .burger {
+    display: none;
+    font-size: 20px;
+    padding: 8px 12px;
   }
   .btn:hover,
   .btn:focus-visible {
@@ -286,6 +293,7 @@
     animation: var(--animate-flicker);
   }
   .hero p {
+    margin: 11px 0;
     font-family: var(--font-pixel);
     font-size: 11px;
     color: var(--ye);
