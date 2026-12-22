@@ -326,10 +326,23 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
+    color: inherit;
+    text-decoration: none;
     transform-style: preserve-3d;
     transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
   }
-  .card:hover {
+  /* Card enlazada: hover/foco en cualquier parte resalta el botón JUGAR */
+  .card:hover .btn,
+  .card:focus-visible .btn {
+    background: var(--cy);
+    color: #000;
+    box-shadow: 0 0 16px var(--cy);
+  }
+  .card:active .btn {
+    transform: scale(0.94);
+  }
+  .card:hover,
+  .card:focus-visible {
     border-color: var(--c);
     box-shadow: 0 0 24px var(--c), inset 0 0 18px rgb(255 255 255 / 0.04);
     transform: perspective(700px) translateY(-6px) scale(1.03) rotateX(2deg) rotateY(-3deg);

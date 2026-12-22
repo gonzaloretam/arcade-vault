@@ -9,7 +9,12 @@ export default function GameCard({ game }: { game: Game }) {
   const top = useRanking(game.id)[0]?.score ?? 0;
 
   return (
-    <article className="card" style={{ "--c": game.color } as CSSProperties}>
+    // Toda la card es el enlace: el click funciona en cualquier punto, no solo en el texto de JUGAR
+    <Link
+      href={`/juegos/${game.id}`}
+      className="card"
+      style={{ "--c": game.color } as CSSProperties}
+    >
       <div className="card-art" aria-hidden="true">
         {game.icon}
       </div>
@@ -21,9 +26,7 @@ export default function GameCard({ game }: { game: Game }) {
         <br />
         {formatScore(top)}
       </div>
-      <Link className="btn" href={`/juegos/${game.id}`}>
-        JUGAR
-      </Link>
-    </article>
+      <span className="btn">JUGAR</span>
+    </Link>
   );
 }
