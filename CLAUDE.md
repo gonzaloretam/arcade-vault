@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Arcade Vault: plataforma para jugar online y competir por la mayor cantidad de puntos. Estado actual: scaffold de Create Next App (solo `app/layout.tsx`, `app/page.tsx`).
 
-Flujo de trabajo: **Spec Driven Design** con skills `/spec` y `/spec-impl` (de `Klerith/fernando-skills`, instalar con `npx skills@latest add Klerith/fernando-skills`). Escribir spec antes de implementar.
+Flujo de trabajo: **Spec Driven Design** con skills `/spec` y `/spec-impl` (de `Klerith/fernando-skills`, instalar con `npx skills@latest add Klerith/fernando-skills`). Escribir spec antes de implementar. Para agregar un juego, generar la spec con `/add-game`.
 
 ## Skills
 

@@ -16,7 +16,8 @@ import type { User } from "@/lib/auth";
 import { formatScore, type Game } from "@/lib/games";
 import { useUser } from "@/lib/use-user";
 
-const INITIAL_HUD: GameHud = { score: 0, lives: 3, level: 1 };
+/** Mientras el módulo carga. */
+const LOADING_HUD: GameHud = { score: 0, level: 1 };
 
 export default function Player({ game }: { game: Game }) {
   const load = GAME_LOADERS[game.id];
@@ -42,9 +43,11 @@ function HudBar({
       <span>
         PUNTUACIÓN <b>{formatScore(hud.score)}</b>
       </span>
-      <span>
-        VIDAS <b>{hud.lives}</b>
-      </span>
+      {hud.lives !== undefined && (
+        <span>
+          VIDAS <b>{hud.lives}</b>
+        </span>
+      )}
       <span>
         NIVEL <b>{hud.level}</b>
       </span>
@@ -71,7 +74,7 @@ function EnginePlayer({
   const canvas = useRef<GameCanvasHandle>(null);
   const [module, setModule] = useState<GameModule | null>(null);
   const [phase, setPhase] = useState<Phase>("loading");
-  const [hud, setHud] = useState(INITIAL_HUD);
+  const [hud, setHud] = useState<GameHud | null>(null);
   const [finalScore, setFinalScore] = useState(0);
 
   useEffect(() => {
@@ -95,7 +98,7 @@ function EnginePlayer({
   useLayoutEffect(
     () => () => {
       setPhase((p) => (p === "loading" || p === "error" ? p : "ready"));
-      setHud(INITIAL_HUD);
+      setHud(null);
     },
     [],
   );
@@ -143,7 +146,11 @@ function EnginePlayer({
 
   return (
     <>
-      <HudBar game={game} hud={hud} user={user}>
+      <HudBar
+        game={game}
+        hud={hud ?? module?.initialHud ?? LOADING_HUD}
+        user={user}
+      >
         <button
           type="button"
           className="btn"

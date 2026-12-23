@@ -3,13 +3,11 @@ import ArkanoidScene from "@/components/previews/ArkanoidScene";
 import InvadersScene from "@/components/previews/InvadersScene";
 import PacmanScene from "@/components/previews/PacmanScene";
 import SnakeScene from "@/components/previews/SnakeScene";
-import TetrisScene from "@/components/previews/TetrisScene";
 import type { Game, GameId } from "@/lib/games";
 
 const SCENES: Partial<Record<GameId, ComponentType>> = {
   snake: SnakeScene,
   arkanoid: ArkanoidScene,
-  tetris: TetrisScene,
   pacman: PacmanScene,
   invaders: InvadersScene,
 };
