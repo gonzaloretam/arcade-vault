@@ -5,6 +5,7 @@ import type { GameId } from "@/lib/games";
 export const GAME_LOADERS: Partial<Record<GameId, () => Promise<GameModule>>> =
   {
     asteroids: () => import("@/games/asteroids").then((m) => m.asteroids),
+    arkanoid: () => import("@/games/arkanoid").then((m) => m.arkanoid),
     tetris: () => import("@/games/tetris").then((m) => m.tetris),
   };
 
