@@ -1,13 +1,13 @@
 import {
   ASTEROIDS,
   BULLET,
-  COLORS,
   HEIGHT,
   POWER_UP,
   SHIP,
   WIDTH,
   type AsteroidSize,
 } from "./constants";
+import type { AsteroidsSkin, SkinColor } from "./skins";
 
 type Ctx = CanvasRenderingContext2D;
 
@@ -19,16 +19,23 @@ export const rand = (min: number, max: number) =>
   min + Math.random() * (max - min);
 const randInt = (min: number, max: number) => Math.floor(rand(min, max + 1));
 
-/** Traza la ruta actual con brillo: un trazo ancho translúcido y otro nítido. */
-function strokeNeon(ctx: Ctx, color: string, lineWidth: number) {
+/** Traza la ruta actual: los trazos de brillo de la skin y, encima, uno nítido. */
+function strokeShape(
+  ctx: Ctx,
+  { glow, lineScale }: AsteroidsSkin,
+  color: string,
+  lineWidth: number,
+) {
   const alpha = ctx.globalAlpha;
   ctx.strokeStyle = color;
   ctx.lineJoin = "round";
-  ctx.globalAlpha = alpha * 0.25;
-  ctx.lineWidth = lineWidth * 4;
-  ctx.stroke();
+  for (const layer of glow) {
+    ctx.globalAlpha = alpha * layer.alpha;
+    ctx.lineWidth = lineWidth * layer.scale;
+    ctx.stroke();
+  }
   ctx.globalAlpha = alpha;
-  ctx.lineWidth = lineWidth;
+  ctx.lineWidth = lineWidth * lineScale;
   ctx.stroke();
 }
 
@@ -55,12 +62,12 @@ export class Bullet {
     if (this.ttl <= 0) this.dead = true;
   }
 
-  draw(ctx: Ctx) {
+  draw(ctx: Ctx, skin: AsteroidsSkin) {
     ctx.beginPath();
     ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
-    ctx.fillStyle = COLORS.bullet;
+    ctx.fillStyle = skin.colors.bullet;
     ctx.fill();
-    strokeNeon(ctx, COLORS.bullet, 1);
+    strokeShape(ctx, skin, skin.colors.bullet, 1);
   }
 }
 
@@ -110,14 +117,14 @@ export class Asteroid {
     ];
   }
 
-  draw(ctx: Ctx) {
+  draw(ctx: Ctx, skin: AsteroidsSkin) {
     ctx.save();
     ctx.translate(this.x, this.y);
     ctx.rotate(this.rot);
     ctx.beginPath();
     for (const [x, y] of this.verts) ctx.lineTo(x, y);
     ctx.closePath();
-    strokeNeon(ctx, COLORS.asteroid, 1.5);
+    strokeShape(ctx, skin, skin.colors.asteroid, 1.5);
     ctx.restore();
   }
 }
@@ -146,7 +153,7 @@ export class PowerUp {
     if (this.ttl <= 0) this.dead = true;
   }
 
-  draw(ctx: Ctx) {
+  draw(ctx: Ctx, skin: AsteroidsSkin) {
     // Parpadea antes de desaparecer
     if (this.ttl < 2 && Math.floor(this.ttl * 8) % 2 === 0) return;
     const r = this.radius * (0.85 + Math.sin(performance.now() / 150) * 0.15);
@@ -155,9 +162,9 @@ export class PowerUp {
     ctx.rotate(Math.PI / 4);
     ctx.beginPath();
     ctx.rect(-r, -r, r * 2, r * 2);
-    strokeNeon(ctx, COLORS.powerUp, 2);
+    strokeShape(ctx, skin, skin.colors.powerUp, 2);
     ctx.restore();
-    ctx.fillStyle = COLORS.powerUp;
+    ctx.fillStyle = skin.colors.powerUp;
     ctx.font = "bold 12px monospace";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
@@ -226,7 +233,7 @@ export class Ship {
     return spread.map((offset) => new Bullet(x, y, this.angle + offset));
   }
 
-  draw(ctx: Ctx) {
+  draw(ctx: Ctx, skin: AsteroidsSkin) {
     if (this.dead) return;
     // Parpadeo durante la invencibilidad
     if (this.invincible > 0 && Math.floor(this.invincible * 8) % 2 === 0)
@@ -243,7 +250,7 @@ export class Ship {
     ctx.lineTo(-7, 0);
     ctx.lineTo(-12, 9);
     ctx.closePath();
-    strokeNeon(ctx, COLORS.ship, 1.5);
+    strokeShape(ctx, skin, skin.colors.ship, 1.5);
 
     // Llama del propulsor
     if (this.thrusting && Math.random() > 0.35) {
@@ -251,7 +258,7 @@ export class Ship {
       ctx.moveTo(-8, -4);
       ctx.lineTo(-8 - rand(6, 14), 0);
       ctx.lineTo(-8, 4);
-      strokeNeon(ctx, COLORS.flame, 1.5);
+      strokeShape(ctx, skin, skin.colors.flame, 1.5);
     }
 
     ctx.restore();
@@ -268,7 +275,7 @@ export class Particle {
   constructor(
     private x: number,
     private y: number,
-    private readonly color: string,
+    private readonly color: SkinColor,
   ) {
     const angle = rand(0, Math.PI * 2);
     const speed = rand(30, 130);
@@ -283,13 +290,13 @@ export class Particle {
     if (this.ttl <= 0) this.dead = true;
   }
 
-  draw(ctx: Ctx) {
+  draw(ctx: Ctx, skin: AsteroidsSkin) {
     ctx.save();
     ctx.globalAlpha = Math.max(0, this.ttl / this.life);
     ctx.beginPath();
     ctx.moveTo(this.x, this.y);
     ctx.lineTo(this.x - this.vx * 0.05, this.y - this.vy * 0.05);
-    strokeNeon(ctx, this.color, 1);
+    strokeShape(ctx, skin, skin.colors[this.color], 1);
     ctx.restore();
   }
 }

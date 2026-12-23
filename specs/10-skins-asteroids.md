@@ -1,9 +1,9 @@
 # SPEC 10 — Skins: sistema común y skins de Asteroids
 
-> **Estado:** Draft
+> **Estado:** Implemented
 > **Depende de:** SPEC 05, SPEC 06
 > **Fecha:** 2026-12-23
-> **Objetivo:** Permitir elegir el aspecto de un juego antes de empezar la partida, con un sistema que sirva para todos los juegos, y agregar a Asteroids las skins CLÁSICO, NEON y RETRO.
+> **Objetivo:** Permitir elegir el aspecto de un juego antes de la partida o durante ella, con un sistema que sirva para todos los juegos, y agregar a Asteroids las skins CLÁSICO, NEON y RETRO.
 
 ## Por qué existe esta spec
 
@@ -15,8 +15,9 @@ Todo juego con motor debe tener al menos tres skins: `clasico` (el aspecto actua
 
 - Contrato de skins en `games/types.ts`, opcional: un juego sin skins funciona igual que hoy.
 - Selector de skin en la pantalla de inicio, usable con teclado.
+- Selector de skin en el HUD, disponible también en partida y en pausa, para todo juego que declare `skins`.
 - Preferencia por juego en `localStorage`.
-- Skin fija durante toda la partida, también en pausa y aunque cambie la preferencia en otra pestaña.
+- Durante la partida solo el selector del HUD cambia la skin, sin perder el progreso. Cambiar la preferencia en otra pestaña no la altera.
 - Botón CAMBIAR SKIN en el modal de fin de partida, solo en juegos con skins.
 - Skins `clasico`, `neon` y `retro` de Asteroids.
 - Colores y trazo de Asteroids tomados de la skin activa, sin colores fijos en el motor.
@@ -25,10 +26,9 @@ Todo juego con motor debe tener al menos tres skins: `clasico` (el aspecto actua
 **Fuera de alcance (para futuras specs):**
 
 - Skins de Tetris, Arkanoid y Snake.
-- Cambiar la skin durante la partida o en pausa.
 - Vista previa de la skin en el selector.
 - Guardar la skin en la cuenta del usuario o junto con la puntuación.
-- Skins de la interfaz: HUD, monitor CRT y páginas.
+- Skins de la interfaz: colores del HUD, monitor CRT y páginas.
 - Skins que se desbloquean o se compran.
 - Sonido.
 - Tests automatizados.
@@ -52,7 +52,7 @@ games/
     index.ts          declara `skins`
 components/
   SkinPicker.tsx      nuevo: selector
-  GameCanvas.tsx      recibe la skin y la pasa a `create`
+  GameCanvas.tsx      recibe la skin, la pasa a `create` y llama a `setSkin` si cambia
   Player.tsx          elige, fija y muestra la skin
   GameOverModal.tsx   botón CAMBIAR SKIN
 lib/
@@ -95,6 +95,16 @@ export type GameModule = {
 };
 ```
 
+En `GameEngine`:
+
+```ts
+/**
+ * Obligatorio si el módulo declara `skins`. Cambia el aspecto sin alterar la partida;
+ * en pausa, además, redibuja el cuadro actual.
+ */
+setSkin?: (skinId: string) => void;
+```
+
 Los `create` de Tetris, Arkanoid y Snake reciben dos parámetros y siguen siendo válidos: no se modifican.
 
 El motor recibe el `id` y busca sus propios valores. El reproductor nunca conoce los colores de un juego.
@@ -119,12 +129,12 @@ El reproductor compara ese valor con `module.skins`. Si no coincide con ningún 
 
 ### Skin de la partida
 
-El motor se recrea cuando cambia la skin, y recrearlo descarta la partida. Por eso el reproductor distingue la skin elegida de la skin de la partida:
+Cambiar la skin no recrea el motor: `GameCanvas` llama a `setSkin`. El reproductor distingue la skin elegida de la skin de la partida:
 
 | Fase                           | Skin del motor                                       |
 | ------------------------------ | ---------------------------------------------------- |
 | `loading`, `ready`, `error`    | La elegida: la preferencia guardada o `DEFAULT_SKIN` |
-| `playing`, `paused` y `over`   | La fijada al empezar la partida                      |
+| `playing`, `paused` y `over`   | La fijada al empezar o la elegida después en el HUD  |
 | Cualquiera, en juego sin skins | `undefined`                                          |
 
 ```ts
@@ -137,7 +147,9 @@ const inGame = phase === "playing" || phase === "paused" || phase === "over";
 const skinId = inGame ? lockedSkin : selectedSkin;
 ```
 
-`start` llama a `setLockedSkin(skinId)`. Así JUGAR fija la elegida y JUGAR DE NUEVO conserva la de la partida anterior sin recrear el motor.
+`start` llama a `setLockedSkin(skinId)`. Así JUGAR fija la elegida y JUGAR DE NUEVO conserva la de la partida anterior.
+
+Los dos selectores llaman a `selectSkin`, que guarda la preferencia y, en partida, también llama a `setLockedSkin`. En `playing` devuelve el foco al canvas; en `paused` lo deja en el selector.
 
 ### Selector
 
@@ -173,6 +185,12 @@ Estilos en `app/globals.css`, junto a las capas del reproductor:
 | `.crt-start`                      | Agrega `overflow-y: auto` y `align-content: safe center`                                                                   |
 | Opción a ≤600px                   | 8px, `padding: 6px 4px`; `gap` del grupo de 4px                                                                            |
 | Etiqueta SKIN a ≤600px            | Oculta a la vista con las mismas declaraciones que `sr-only`                                                               |
+
+### Selector del HUD
+
+El mismo `SkinPicker`, en una fila propia bajo los datos del HUD y alineado a la izquierda. Aparece en cuanto carga un módulo con `skins`, así que los próximos juegos no necesitan cambios en la interfaz. En `over` está deshabilitado con opacidad 0.5: ahí se usa CAMBIAR SKIN.
+
+Durante la partida se usa con el puntero, porque las flechas son del juego. Con teclado, se pausa primero.
 
 ### Fin de partida
 
@@ -261,13 +279,13 @@ En NEON, el texto `3x` sobre el halo de su propio marco tiene 4.4:1 en el peor c
 
 ### Dibujo en el motor
 
-| Archivo        | Elemento                                                       | Cambio                                                                                                                     |
-| -------------- | -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `constants.ts` | `COLORS` y su comentario                                       | Se borran; el comentario pasa a `skins.ts`                                                                                 |
-| `entities.ts`  | `strokeNeon`                                                   | Pasa a llamarse `strokeShape(ctx, skin, color, lineWidth)`: dibuja los trazos de `glow` en orden y después el trazo nítido |
-| `entities.ts`  | `draw` de `Bullet`, `Asteroid`, `PowerUp`, `Ship` y `Particle` | Reciben `(ctx, skin)`. Las 4 primeras toman el color de `skin.colors`; `Particle` conserva el que recibió al crearse       |
-| `engine.ts`    | `createEngine`                                                 | Tercer parámetro `skinId?: string`; `const skin = getSkin(skinId)` una vez por motor                                       |
-| `engine.ts`    | `clear`, `draw`, `killShip` y `hitAsteroids`                   | Usan `skin.colors` en lugar de `COLORS`                                                                                    |
+| Archivo        | Elemento                                                       | Cambio                                                                                                                       |
+| -------------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `constants.ts` | `COLORS` y su comentario                                       | Se borran; el comentario pasa a `skins.ts`                                                                                   |
+| `entities.ts`  | `strokeNeon`                                                   | Pasa a llamarse `strokeShape(ctx, skin, color, lineWidth)`: dibuja los trazos de `glow` en orden y después el trazo nítido   |
+| `entities.ts`  | `draw` de `Bullet`, `Asteroid`, `PowerUp`, `Ship` y `Particle` | Reciben `(ctx, skin)`. Las 4 primeras toman el color de `skin.colors`; `Particle` guarda la clave (`SkinColor`), no el valor |
+| `engine.ts`    | `createEngine`                                                 | Tercer parámetro `skinId?: string`; `let skin = getSkin(skinId)`, que `setSkin` reemplaza                                    |
+| `engine.ts`    | `clear`, `draw`, `killShip` y `hitAsteroids`                   | Usan `skin.colors` en lugar de `COLORS`                                                                                      |
 
 `strokeShape` queda así:
 
@@ -319,8 +337,9 @@ function strokeShape(
    - El motor recibe el `id` como tercer parámetro de `create` y busca sus valores en `games/<id>/skins.ts`. Ejemplo: `games/asteroids/skins.ts`.
    - Una skin solo cambia el aspecto, nunca la jugabilidad.
    - La preferencia se guarda en `av:v1:skin:<id>`.
-10. Revisión visual: jugar una partida con cada skin hasta usar el propulsor, romper un asteroide, recoger un power-up y perder una vida. Comparar CLÁSICO con la versión anterior a la rama. Si un color no convence, consultar al usuario antes de cambiarlo y actualizar también esta spec.
-11. `npm run lint`, `npm run build` y prueba de los criterios en el navegador, con sesión y como invitado.
+10. Agregar el cambio en vivo: `setSkin` en el contrato y en Asteroids, `GameCanvas` sin recrear el motor y `SkinPicker` en el HUD.
+11. Revisión visual: jugar una partida con cada skin hasta usar el propulsor, romper un asteroide, recoger un power-up y perder una vida. Comparar CLÁSICO con la versión anterior a la rama. Si un color no convence, consultar al usuario antes de cambiarlo y actualizar también esta spec.
+12. `npm run lint`, `npm run build` y prueba de los criterios en el navegador, con sesión y como invitado.
 
 ## Criterios de aceptación
 
@@ -344,7 +363,10 @@ function strokeShape(
 **Partida**
 
 - [ ] JUGAR empieza con la skin elegida.
-- [ ] No se puede cambiar la skin durante la partida ni en pausa.
+- [ ] El HUD de Asteroids muestra el selector, sincronizado con el de la pantalla de inicio.
+- [ ] Cambiar la skin en el HUD durante la partida o en pausa se ve al instante, conserva puntos, vidas y nivel, y guarda la preferencia.
+- [ ] Después de cambiarla en partida, las teclas siguen controlando la nave.
+- [ ] Al terminar la partida, el selector del HUD está deshabilitado.
 - [ ] Cambiar la skin en otra pestaña no reinicia ni altera una partida en curso o en pausa.
 - [ ] JUGAR DE NUEVO empieza otra partida con la misma skin, aunque la preferencia haya cambiado en otra pestaña.
 - [ ] El modal de Asteroids muestra CAMBIAR SKIN, que lleva a la pantalla de inicio con el HUD en 0 puntos, 3 vidas y nivel 1.
@@ -372,7 +394,7 @@ function strokeShape(
 
 **Plataforma**
 
-- [ ] Tetris, Arkanoid y Snake no muestran selector ni CAMBIAR SKIN, y se juegan y guardan igual que antes.
+- [ ] Tetris, Arkanoid y Snake no muestran ningún selector ni CAMBIAR SKIN, y se juegan y guardan igual que antes.
 - [ ] No hay archivos modificados en `games/tetris/`, `games/arkanoid/` ni `games/snake/`.
 - [ ] `README.md` explica cómo declarar skins.
 - [ ] No hay errores de consola ni de hidratación, y en desarrollo no corren dos bucles a la vez después de cambiar de skin varias veces.
@@ -383,7 +405,9 @@ function strokeShape(
 - **Sí:** sistema y skins de Asteroids en una sola spec. Es lo pedido, y permite probar el selector con un juego real, sin código de prueba.
 - **Sí:** el motor recibe el `id` y no los colores. Cada juego define sus propias claves y el reproductor no depende de ellas.
 - **Sí:** `id` de tipo `string` y no una unión cerrada. Un juego puede tener más skins que las tres obligatorias.
-- **Sí:** fijar la skin al empezar. Recrear el motor descarta la partida, y el evento `storage` de otra pestaña podría provocarlo.
+- **Sí:** cambio en vivo desde el HUD con `setSkin`. Recrear el motor descartaría la partida.
+- **Sí:** el selector del HUD queda listo para los demás juegos; basta con que declaren `skins` e implementen `setSkin`.
+- **Sí:** en partida se ignora la preferencia de otra pestaña. El aspecto no cambia sin que el jugador lo pida.
 - **Sí:** radios nativos. Traen el manejo de teclado y la accesibilidad sin código propio.
 - **Sí:** estado activo con corchetes además del relleno. No depende solo del color.
 - **Supuesto:** se agrega CAMBIAR SKIN al modal. Sin él habría que salir a la página del juego y volver a entrar.
@@ -400,10 +424,10 @@ function strokeShape(
 
 | Riesgo                                                                         | Mitigación                                                                                                          |
 | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
-| Los colores se eligieron por cálculo, sin verlos en pantalla                   | Revisión visual de cada skin en el paso 10. Los valores están en un solo archivo.                                   |
-| CLÁSICO cambia sin querer al reescribir el dibujo                              | El paso 4 se comprueba antes de agregar el selector, y el paso 10 lo compara con la versión anterior.               |
+| Los colores se eligieron por cálculo, sin verlos en pantalla                   | Revisión visual de cada skin en el paso 11. Los valores están en un solo archivo.                                   |
+| CLÁSICO cambia sin querer al reescribir el dibujo                              | El paso 4 se comprueba antes de agregar el selector, y el paso 11 lo compara con la versión anterior.               |
 | Una skin da ventaja por verse mejor                                            | No cambian tamaños ni choques, y el contraste de los elementos esenciales supera 3:1 en todas. Diferencia aceptada. |
-| El halo ancho de NEON hace parecer que el choque es mayor                      | El trazo nítido sigue marcando la forma real y el halo es translúcido. Se evalúa en el paso 10.                     |
+| El halo ancho de NEON hace parecer que el choque es mayor                      | El trazo nítido sigue marcando la forma real y el halo es translúcido. Se evalúa en el paso 11.                     |
 | NEON dibuja un trazo más por elemento                                          | Son pocas decenas de elementos y no se usa `shadowBlur`.                                                            |
 | La pantalla de inicio no entra completa en móviles                             | Selector compacto a ≤600px y scroll vertical dentro de la capa.                                                     |
 | Cambiar el `id` de una skin ya publicada deja preferencias sin correspondencia | Se vuelve a `clasico` sin error; el contrato advierte que no se cambie.                                             |
@@ -411,7 +435,6 @@ function strokeShape(
 ## Qué **no** entra en esta spec
 
 - Skins de Tetris, Arkanoid y Snake.
-- Cambio de skin durante la partida.
 - Vista previa en el selector.
 - Skin guardada en la cuenta o con la puntuación.
 - Skins de la interfaz.

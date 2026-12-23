@@ -2,7 +2,6 @@ import type { GameCallbacks, GameEngine, GameHud } from "@/games/types";
 import {
   ASTEROID_HIT_FACTOR,
   ASTEROIDS,
-  COLORS,
   GAME_OVER_DELAY,
   HEIGHT,
   INITIAL_LIVES,
@@ -14,6 +13,7 @@ import {
   asteroidsForLevel,
 } from "./constants";
 import { Asteroid, Bullet, Particle, PowerUp, Ship, rand } from "./entities";
+import { getSkin, type SkinColor } from "./skins";
 
 type Point = { x: number; y: number };
 
@@ -26,10 +26,12 @@ const alive = <T extends { dead: boolean }>(items: T[]) =>
 export function createEngine(
   canvas: HTMLCanvasElement,
   { onHud, onGameOver }: GameCallbacks,
+  skinId?: string,
 ): GameEngine {
   const context = canvas.getContext("2d");
   if (!context) throw new Error("Canvas 2D no disponible");
   const ctx = context;
+  let skin = getSkin(skinId);
 
   let ship = new Ship();
   let bullets: Bullet[] = [];
@@ -99,12 +101,12 @@ export function createEngine(
     }
   }
 
-  function explode({ x, y }: Point, count: number, color: string) {
+  function explode({ x, y }: Point, count: number, color: SkinColor) {
     for (let i = 0; i < count; i++) particles.push(new Particle(x, y, color));
   }
 
   function killShip() {
-    explode(ship, 14, COLORS.ship);
+    explode(ship, 14, "ship");
     ship.dead = true;
     hud.lives--;
     state = hud.lives > 0 ? "dead" : "dying";
@@ -131,7 +133,7 @@ export function createEngine(
         b.dead = true;
         a.dead = true;
         hud.score += ASTEROIDS[a.size].points;
-        explode(a, a.size * 5, COLORS.asteroid);
+        explode(a, a.size * 5, "asteroid");
         fragments.push(...a.split());
         maybeDropPowerUp(a);
       }
@@ -194,18 +196,18 @@ export function createEngine(
   /* ---------- Dibujo ---------- */
 
   function clear() {
-    ctx.fillStyle = COLORS.background;
+    ctx.fillStyle = skin.colors.background;
     ctx.fillRect(0, 0, WIDTH, HEIGHT);
   }
 
   function draw() {
     clear();
     for (const item of [...particles, ...asteroids, ...powerUps, ...bullets])
-      item.draw(ctx);
-    ship.draw(ctx);
+      item.draw(ctx, skin);
+    ship.draw(ctx, skin);
 
     if (ship.tripleShot > 0) {
-      ctx.fillStyle = COLORS.powerUp;
+      ctx.fillStyle = skin.colors.powerUp;
       ctx.font = "bold 18px monospace";
       ctx.textAlign = "left";
       ctx.textBaseline = "alphabetic";
@@ -262,6 +264,12 @@ export function createEngine(
     pause: halt,
     resume() {
       if (state !== "idle") run();
+    },
+    setSkin(id) {
+      skin = getSkin(id);
+      // En pausa no hay bucle que muestre el cambio
+      if (state === "idle") clear();
+      else draw();
     },
     destroy() {
       halt();

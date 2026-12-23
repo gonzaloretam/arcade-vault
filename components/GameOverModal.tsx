@@ -25,9 +25,17 @@ type Props = {
   score: number;
   user: User | null;
   onReplay: () => void;
+  /** Sin definir en juegos sin skins: no se muestra el botón. */
+  onChangeSkin?: () => void;
 };
 
-export default function GameOverModal({ game, score, user, onReplay }: Props) {
+export default function GameOverModal({
+  game,
+  score,
+  user,
+  onReplay,
+  onChangeSkin,
+}: Props) {
   const [status, setStatus] = useState<Status>("idle");
   const [typed, setTyped] = useState(0);
   const saveButton = useRef<HTMLButtonElement>(null);
@@ -132,6 +140,11 @@ export default function GameOverModal({ game, score, user, onReplay }: Props) {
           >
             JUGAR DE NUEVO
           </button>
+          {onChangeSkin && (
+            <button type="button" className="btn" onClick={onChangeSkin}>
+              CAMBIAR SKIN
+            </button>
+          )}
           <Link className="btn btn-m" href={`/juegos/${game.id}`}>
             VOLVER AL VAULT
           </Link>

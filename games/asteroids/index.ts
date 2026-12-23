@@ -1,6 +1,7 @@
 import type { GameModule } from "@/games/types";
 import { HEIGHT, INITIAL_LIVES, WIDTH } from "./constants";
 import { createEngine } from "./engine";
+import { SKINS } from "./skins";
 
 export const asteroids: GameModule = {
   width: WIDTH,
@@ -12,5 +13,6 @@ export const asteroids: GameModule = {
     { keys: "ESPACIO", action: "Disparar" },
     { keys: "P", action: "Pausar y reanudar" },
   ],
+  skins: SKINS,
   create: createEngine,
 };

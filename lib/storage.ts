@@ -2,6 +2,7 @@ import { useSyncExternalStore } from "react";
 import type { GameId, ScoreEntry } from "@/lib/games";
 
 const scoresKey = (gameId: GameId) => `av:v1:scores:${gameId}`;
+const skinKey = (gameId: GameId) => `av:v1:skin:${gameId}`;
 const CHANGE_EVENT = "av:storage";
 
 /* ---------- Acceso bajo nivel: localStorage con fallback en memoria ---------- */
@@ -73,6 +74,16 @@ export function getBest(gameId: GameId): number {
     .reduce((max, s) => Math.max(max, s.score), 0);
 }
 
+/** Guarda la skin elegida para un juego. */
+export function saveSkin(gameId: GameId, skinId: string) {
+  writeRaw(skinKey(gameId), JSON.stringify(skinId));
+}
+
+function getSavedSkin(gameId: GameId): string | null {
+  const value = readJSON<unknown>(skinKey(gameId), null);
+  return typeof value === "string" ? value : null;
+}
+
 /* ---------- Hooks ---------- */
 
 function subscribe(onChange: () => void) {
@@ -89,6 +100,15 @@ export function useBest(gameId: GameId): number {
     subscribe,
     () => getBest(gameId),
     () => 0,
+  );
+}
+
+/** Skin guardada; null en servidor, durante la hidratación o si no hay un texto válido. */
+export function useSkin(gameId: GameId): string | null {
+  return useSyncExternalStore(
+    subscribe,
+    () => getSavedSkin(gameId),
+    () => null,
   );
 }
 

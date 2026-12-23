@@ -17,9 +17,24 @@ export type GameEngine = {
   start: () => void;
   pause: () => void;
   resume: () => void;
+  /**
+   * Obligatorio si el módulo declara `skins`. Cambia el aspecto sin alterar la partida;
+   * en pausa, además, redibuja el cuadro actual.
+   */
+  setSkin?: (skinId: string) => void;
   /** Cancela el frame y quita los listeners; idempotente. */
   destroy: () => void;
 };
+
+export type GameSkin = {
+  /** Se guarda en localStorage: no cambiarlo después de publicar. */
+  id: string;
+  /** Texto del selector, en mayúsculas. */
+  name: string;
+};
+
+/** Skin por defecto de todo juego que declare `skins`. */
+export const DEFAULT_SKIN = "clasico";
 
 export type GameModule = {
   width: number;
@@ -28,5 +43,12 @@ export type GameModule = {
   initialHud: GameHud;
   /** `keys` separa teclas con espacios: "← →" se muestra como dos teclas. */
   controls: { keys: string; action: string }[];
-  create: (canvas: HTMLCanvasElement, callbacks: GameCallbacks) => GameEngine;
+  /** Al menos `clasico`, `neon` y `retro`. Sin definir: no se muestra el selector. */
+  skins?: readonly GameSkin[];
+  /** `skinId` solo llega si el módulo declara `skins`. */
+  create: (
+    canvas: HTMLCanvasElement,
+    callbacks: GameCallbacks,
+    skinId?: string,
+  ) => GameEngine;
 };
