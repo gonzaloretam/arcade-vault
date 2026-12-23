@@ -26,6 +26,8 @@ Arcade Vault: plataforma para jugar online y competir por la mayor cantidad de p
 
 Agente `game-planner` (`.claude/agents/`): decide qué juego agregar, antes de `/add-game`. Recuerda sus sugerencias en `.claude/agent-memory/game-planner/`; informarle si el usuario acepta, rechaza o pospone una.
 
+Agente `game-jam` (`.claude/agents/`): recibe un tema o un juego clásico y escribe, sin preguntar, 2 o 3 specs `Draft` en `specs/game-jam/<game-id>/`: etapas de un mismo juego (01 base jugable con ranking, 02 ampliación, 03 opcional), fieles al original y adaptadas a la plataforma. No inventa juegos. Implementarlas con `/spec-impl` y la ruta completa.
+
 `/spec` y `/spec-impl` vienen de `Klerith/fernando-skills` (`npx skills@latest add Klerith/fernando-skills`); `/add-game` es propia del repo (`.claude/skills/add-game/`).
 
 ## Comandos
