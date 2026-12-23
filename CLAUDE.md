@@ -28,6 +28,8 @@ Agente `game-planner` (`.claude/agents/`): decide qué juego agregar, antes de `
 
 Agente `game-jam` (`.claude/agents/`): recibe un tema o un juego clásico y escribe, sin preguntar, 2 o 3 specs `Draft` en `specs/game-jam/<game-id>/`: etapas de un mismo juego (01 base jugable con ranking, 02 ampliación, 03 opcional), fieles al original y adaptadas a la plataforma. No inventa juegos. Implementarlas con `/spec-impl` y la ruta completa.
 
+Agente `skin-designer` (`.claude/agents/`): revisa que todo juego con motor tenga al menos las skins `clasico` (default, el aspecto actual), `neon` y `retro`, y escribe specs `Draft` en `specs/` con las que falten. No escribe código. Usarlo después de implementar un juego.
+
 `/spec` y `/spec-impl` vienen de `Klerith/fernando-skills` (`npx skills@latest add Klerith/fernando-skills`); `/add-game` es propia del repo (`.claude/skills/add-game/`).
 
 ## Comandos
