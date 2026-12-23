@@ -27,7 +27,7 @@ export const GAMES: Game[] = [
     icon: "🐍",
     color: "#00f5ff",
     short: "Come, crece y no choques contigo mismo.",
-    long: "Guía a la serpiente por la cuadrícula devorando manzanas. Cada una te hace más larga y más rápida. Usa las flechas del teclado o desliza en pantalla táctil.",
+    long: "Guía a la serpiente por la cuadrícula devorando frutas. Cada una te hace más larga y cada cinco aumentan la velocidad. Usa las flechas o WASD, y no choques con los bordes ni contigo mismo.",
   },
   {
     id: "arkanoid",

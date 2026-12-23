@@ -2128,20 +2128,6 @@
     height: 100%;
   }
 
-  /* Snake: 54 celdas a 0,13 s */
-  .pv-snake {
-    animation: pv-snake 7.02s infinite;
-  }
-  .pv-apple {
-    animation: pv-apple 7.02s step-end infinite;
-  }
-  .pv-pop {
-    font-family: var(--font-pixel);
-    font-size: 6px;
-    fill: var(--ye);
-    animation: pv-pop 7.02s infinite;
-  }
-
   /* Pac-Man */
   .pv-run {
     animation: pv-run 6s linear infinite;
@@ -2186,73 +2172,6 @@
   }
   .pv-blast-2 {
     animation: pv-blast-2 8s step-end infinite;
-  }
-}
-
-/* Mismas esquinas que CORNERS en SnakeScene.tsx */
-@keyframes pv-snake {
-  0% {
-    transform: translate(0px, 0px);
-    animation-timing-function: steps(10);
-  }
-  18.519% {
-    transform: translate(80px, 0px);
-    animation-timing-function: steps(3);
-  }
-  24.074% {
-    transform: translate(80px, 24px);
-    animation-timing-function: steps(5);
-  }
-  33.333% {
-    transform: translate(40px, 24px);
-    animation-timing-function: steps(3);
-  }
-  38.889% {
-    transform: translate(40px, 48px);
-    animation-timing-function: steps(8);
-  }
-  53.704% {
-    transform: translate(104px, 48px);
-    animation-timing-function: steps(3);
-  }
-  59.259% {
-    transform: translate(104px, 72px);
-    animation-timing-function: steps(13);
-  }
-  83.333% {
-    transform: translate(0px, 72px);
-    animation-timing-function: steps(9);
-  }
-  100% {
-    transform: translate(0px, 0px);
-  }
-}
-/* La cabeza llega a la manzana en la celda 30 de 54 */
-@keyframes pv-apple {
-  0% {
-    opacity: 1;
-  }
-  55.556% {
-    opacity: 0;
-  }
-  85% {
-    opacity: 1;
-  }
-}
-@keyframes pv-pop {
-  0%,
-  55.5% {
-    opacity: 0;
-    transform: translateY(0);
-  }
-  56% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-  68%,
-  100% {
-    opacity: 0;
-    transform: translateY(-8px);
   }
 }
 
