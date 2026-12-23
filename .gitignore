@@ -45,3 +45,4 @@ next-env.d.ts
 /references/**
 !/references/**/
 !/references/**/.gitkeep
+!/references/implemented-games.md

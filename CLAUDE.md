@@ -6,13 +6,25 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Proyecto
 
-Arcade Vault: plataforma para jugar online y competir por la mayor cantidad de puntos. Estado actual: scaffold de Create Next App (solo `app/layout.tsx`, `app/page.tsx`).
+Arcade Vault: plataforma para jugar online y competir por la mayor cantidad de puntos. UI y textos en español.
 
-Flujo de trabajo: **Spec Driven Design** con skills `/spec` y `/spec-impl` (de `Klerith/fernando-skills`, instalar con `npx skills@latest add Klerith/fernando-skills`). Escribir spec antes de implementar. Para agregar un juego, generar la spec con `/add-game`.
+- Jugables, con ranking global: Asteroids, Tetris, Arkanoid, Snake (ver referencias `\references\implemented-games.md`)
+- PRÓXIMAMENTE (en catálogo, sin motor): Pac-Man, Space Invaders.
+- Auth con Supabase (email, Google, GitHub). Sin sesión se juega como invitado.
+- Formulario de contacto en `/about` con Resend.
 
-## Skills
+## Flujo de trabajo
 
-Usa siempre /frontend-design para diseñar la interfaz de usuario
+**Spec Driven Design**: escribir la spec en `specs/NN-slug.md` antes de implementar. El usuario la aprueba (`Draft` → `Approved`); al terminar queda `Implemented`. Opciones en `specs/.spec-config.yml`: `/spec-impl` crea la rama `spec-NN-slug` y no hace commits.
+
+| Skill              | Uso                                                                  |
+| ------------------ | -------------------------------------------------------------------- |
+| `/spec`            | Spec de una funcionalidad                                            |
+| `/add-game`        | Spec de un juego nuevo o portado; usar en vez de `/spec` para juegos |
+| `/spec-impl`       | Implementar una spec aprobada                                        |
+| `/frontend-design` | Usar siempre al diseñar interfaz                                     |
+
+`/spec` y `/spec-impl` vienen de `Klerith/fernando-skills` (`npx skills@latest add Klerith/fernando-skills`); `/add-game` es propia del repo (`.claude/skills/add-game/`).
 
 ## Comandos
 
@@ -20,6 +32,33 @@ Usa siempre /frontend-design para diseñar la interfaz de usuario
 - `npm run build` — build producción (también valida tipos)
 - `npm run lint` — ESLint (flat config, `eslint-config-next` core-web-vitals + typescript)
 - Sin framework de tests configurado aún.
+- Hook `PostToolUse` (`.claude/hooks/format-file.mjs`): corre Prettier y ESLint `--fix` tras cada Write/Edit. No cubre archivos escritos por shell.
+
+## Arquitectura
+
+- `app/`: rutas `/`, `/games` (biblioteca), `/juegos/[id]`, `/juegos/[id]/jugar`, `/salon-de-la-fama`, `/about`, `/auth` (+ `callback` y `confirm`).
+- `lib/games.ts`: catálogo visual (`GameId`, `GAMES`).
+- `games/<id>/`: motor de cada juego, TypeScript sin React. Contrato en `games/types.ts`; ejemplo canónico `games/asteroids/`.
+- `games/registry.ts`: carga diferida. Estar en `GAME_LOADERS` es lo que hace jugable a un juego.
+- `components/Player.tsx`: inicio, HUD, pausa (`P` reservada) y fin de partida; el motor no los implementa.
+- `components/previews/`: animaciones de los juegos PRÓXIMAMENTE.
+- `public/assets/<id>/`: imágenes y sonidos. Imágenes se precargan antes de `create` (ver `games/snake/index.ts`).
+- `references/`: material de referencia solo local, ignorado por git; puede no existir.
+
+Pasos y reglas para agregar un juego: README, "Agregar un juego".
+
+## Supabase y puntuaciones
+
+- Clientes tipados en `lib/supabase/` (`client.ts` navegador, `server.ts` route handlers). Devuelven `null` sin variables de entorno: la app debe seguir funcionando como invitado.
+- `proxy.ts` refresca la sesión; no protege rutas.
+- Con sesión, marcas en Supabase (`lib/scores.ts`); invitados, en localStorage (`lib/storage.ts`).
+- Leer datos remotos en cliente con `useRemote` (`load` debe ser estable) y el usuario con `useUser`.
+- Tablas `games`, `profiles`, `scores`; vistas `leaderboard`, `top_players`. RLS activo: solo usuarios con sesión insertan, hasta `games.max_score`.
+- Cambios de esquema: migración en `supabase/migrations/` y actualizar `lib/supabase/database.types.ts`. Un juego sin fila en `games` no puede guardar puntuaciones.
+- `display_name` (SQL) y `getDisplayName` (`lib/auth.ts`) comparten regla: cambiar ambas.
+- MCP de Supabase en `.mcp.json`, apunta al proyecto remoto.
+
+Variables de entorno: `.env.template`; configuración de Resend y Supabase en README.
 
 ## Stack y particularidades
 
@@ -27,6 +66,7 @@ Usa siempre /frontend-design para diseñar la interfaz de usuario
 - Next.js con APIs distintas a las conocidas: consultar `node_modules/next/dist/docs/` antes de escribir código.
 - `next.config.ts` activa `cacheComponents` y `partialPrefetching` — afecta cómo se cachean/renderizan componentes y fetches; revisar docs de Cache Components antes de usar data fetching.
 - Tailwind 4 vía loader `@tailwindcss/turbopack` (configurado en `turbopack.rules`), no PostCSS. Tema en `app/globals.css` con `@theme inline`; no hay `tailwind.config`.
+- Con Cache Components, leer `params` dentro de `<Suspense>`. Next oculta las páginas al navegar en vez de desmontarlas: limpiar estado y recursos en el cleanup de los efectos.
 - Tipos globales de rutas generados por Next (ej. `LayoutProps<"/">`, `PageProps`) — usarlos en vez de tipar props a mano.
 - Alias de import `@/*` → raíz del repo.
 - `experimental.agentFeedback` activo: ver sección de feedback en `AGENTS.md`.
