@@ -40,3 +40,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# material de referencia: solo local, se conservan las carpetas con .gitkeep
+/references/**
+!/references/**/
+!/references/**/.gitkeep

@@ -1,11 +1,9 @@
 import type { ComponentType, CSSProperties } from "react";
 import InvadersScene from "@/components/previews/InvadersScene";
 import PacmanScene from "@/components/previews/PacmanScene";
-import SnakeScene from "@/components/previews/SnakeScene";
 import type { Game, GameId } from "@/lib/games";
 
 const SCENES: Partial<Record<GameId, ComponentType>> = {
-  snake: SnakeScene,
   pacman: PacmanScene,
   invaders: InvadersScene,
 };
