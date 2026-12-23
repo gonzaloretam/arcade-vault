@@ -59,7 +59,8 @@ Define el reparto completo antes de escribir. Siempre 2 specs; una tercera solo 
 
 - Cada etapa deja el juego funcional y depende de la anterior.
 - Una regla vive en una sola etapa. Lo que una deja afuera indica qué etapa lo cubre, o que no está previsto.
-- Controles táctiles, gamepad, verificación en el servidor, tests y multijugador quedan siempre fuera.
+- Los controles táctiles van en la etapa 01, según `TouchControls` en `games/types.ts`. Si otra etapa agrega una acción, agrega también su control.
+- Gamepad, verificación en el servidor, tests y multijugador quedan siempre fuera.
 
 ### 5. Escribir
 
@@ -76,7 +77,7 @@ Mismos encabezados y orden que las SPEC 07 a 09:
 1. Título y ficha
 2. Por qué existe esta spec
 3. Alcance: dentro y fuera
-4. Modelo de datos: base de datos, archivos, contrato, reglas y constantes, puntuación, controles, colores, convenciones
+4. Modelo de datos: base de datos, archivos, contrato, reglas y constantes, puntuación, controles, controles táctiles, colores, convenciones
 5. Plan de implementación
 6. Criterios de aceptación
 7. Decisiones
@@ -123,6 +124,7 @@ Ficha:
 - [ ] Cada fila de un mapa tiene el ancho declarado, y lo que debe ser alcanzable lo es.
 - [ ] Todo cabe en 800×600.
 - [ ] La partida siempre termina, por dificultad creciente o por un final definido.
+- [ ] Toda acción del juego tiene un control táctil, y todos caben en los `slot` disponibles.
 - [ ] La migración va antes del registro.
 - [ ] El motor no usa `P` ni dibuja puntuación, vidas, nivel o GAME OVER.
 - [ ] Los datos se repiten iguales en tablas, plan y criterios, y entre etapas.

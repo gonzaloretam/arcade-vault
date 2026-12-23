@@ -17,7 +17,14 @@ import { getSkin, type SkinColor } from "./skins";
 
 type Point = { x: number; y: number };
 
-const GAME_KEYS = new Set(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"]);
+const HELD_ACTIONS = new Set(["left", "right", "thrust"]);
+
+const KEY_ACTIONS: Partial<Record<string, string>> = {
+  ArrowLeft: "left",
+  ArrowRight: "right",
+  ArrowUp: "thrust",
+  Space: "fire",
+};
 
 const dist = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 const alive = <T extends { dead: boolean }>(items: T[]) =>
@@ -46,7 +53,7 @@ export function createEngine(
   let powerUpSpawned = false;
   let killsSinceSpawn = 0;
 
-  const keys = new Set<string>();
+  const held = new Set<string>();
   let shotQueued = false;
   let frame: number | null = null;
   let lastTime: number | null = null;
@@ -55,19 +62,34 @@ export function createEngine(
 
   function onKeyDown(e: KeyboardEvent) {
     if (e.ctrlKey || e.altKey || e.metaKey) return;
-    if (e.code === "Space") {
-      // Con el foco en un botón o enlace, ESPACIO lo activa
-      if (e.target instanceof Element && e.target.closest("button, a")) return;
-    } else if (!GAME_KEYS.has(e.code)) return;
+    const action = KEY_ACTIONS[e.code];
+    // ↓ no hace nada en el juego, pero tampoco debe desplazar la página
+    if (!action && e.code !== "ArrowDown") return;
+    // Con el foco en un botón o enlace, ESPACIO lo activa
+    if (
+      action === "fire" &&
+      e.target instanceof Element &&
+      e.target.closest("button, a")
+    )
+      return;
     e.preventDefault();
     // Las repeticiones no cuentan: una tecla mantenida al pausar no revive al reanudar
-    if (e.repeat) return;
-    if (e.code === "Space") shotQueued = true;
-    else keys.add(e.code);
+    if (action && !e.repeat) press(action);
   }
 
   function onKeyUp(e: KeyboardEvent) {
-    keys.delete(e.code);
+    const action = KEY_ACTIONS[e.code];
+    if (action) release(action);
+  }
+
+  function press(action: string) {
+    if (frame === null) return;
+    if (action === "fire") shotQueued = true;
+    else if (HELD_ACTIONS.has(action)) held.add(action);
+  }
+
+  function release(action: string) {
+    held.delete(action);
   }
 
   /* ---------- Reglas ---------- */
@@ -146,7 +168,7 @@ export function createEngine(
     if (shotQueued) bullets.push(...ship.tryShoot());
     shotQueued = false;
 
-    ship.update(dt, keys);
+    ship.update(dt, held);
     for (const item of [...bullets, ...asteroids, ...powerUps]) item.update(dt);
     bullets = alive(bullets);
     powerUps = alive(powerUps);
@@ -244,7 +266,7 @@ export function createEngine(
     frame = null;
     window.removeEventListener("keydown", onKeyDown);
     window.removeEventListener("keyup", onKeyUp);
-    keys.clear();
+    held.clear();
     shotQueued = false;
   }
 
@@ -265,6 +287,8 @@ export function createEngine(
     resume() {
       if (state !== "idle") run();
     },
+    press,
+    release,
     setSkin(id) {
       skin = getSkin(id);
       // En pausa no hay bucle que muestre el cambio

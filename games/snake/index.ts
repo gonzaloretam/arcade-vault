@@ -17,6 +17,26 @@ export async function loadSnake(): Promise<GameModule> {
       { keys: "W A S D", action: "Girar" },
       { keys: "P", action: "Pausar y reanudar" },
     ],
+    touch: {
+      type: "buttons",
+      hints: [{ keys: "↑ ↓ ← →", action: "Girar" }],
+      buttons: [
+        { slot: "up", action: "up", text: "↑", label: "Girar hacia arriba" },
+        { slot: "down", action: "down", text: "↓", label: "Girar hacia abajo" },
+        {
+          slot: "left",
+          action: "left",
+          text: "←",
+          label: "Girar a la izquierda",
+        },
+        {
+          slot: "right",
+          action: "right",
+          text: "→",
+          label: "Girar a la derecha",
+        },
+      ],
+    },
     create: createSnake(sheet),
   };
 }

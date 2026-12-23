@@ -13,6 +13,30 @@ export const asteroids: GameModule = {
     { keys: "ESPACIO", action: "Disparar" },
     { keys: "P", action: "Pausar y reanudar" },
   ],
+  touch: {
+    type: "buttons",
+    hints: [
+      { keys: "← →", action: "Girar" },
+      { keys: "↑", action: "Propulsar" },
+      { keys: "FUEGO", action: "Disparar" },
+    ],
+    buttons: [
+      {
+        slot: "left",
+        action: "left",
+        text: "←",
+        label: "Girar a la izquierda",
+      },
+      {
+        slot: "right",
+        action: "right",
+        text: "→",
+        label: "Girar a la derecha",
+      },
+      { slot: "primary", action: "fire", text: "FUEGO", label: "Disparar" },
+      { slot: "secondary", action: "thrust", text: "↑", label: "Propulsar" },
+    ],
+  },
   skins: SKINS,
   create: createEngine,
 };

@@ -33,7 +33,8 @@ import {
   type Shape,
 } from "./pieces";
 
-type Action = "left" | "right" | "down" | "rotate" | "drop";
+const ACTIONS = ["left", "right", "down", "rotate", "drop"] as const;
+type Action = (typeof ACTIONS)[number];
 type Direction = "left" | "right";
 
 const KEY_ACTIONS: Partial<Record<string, Action>> = {
@@ -102,7 +103,17 @@ export function createEngine(
       return;
     e.preventDefault();
     // Las repeticiones no cuentan: una tecla mantenida al pausar no revive al reanudar
-    if (e.repeat || state !== "playing") return;
+    if (!e.repeat) press(action);
+  }
+
+  function onKeyUp(e: KeyboardEvent) {
+    const action = KEY_ACTIONS[e.code];
+    if (action) release(action);
+  }
+
+  function press(name: string) {
+    const action = ACTIONS.find((known) => known === name);
+    if (!action || frame === null || state !== "playing") return;
 
     queue.push(action);
     if (action === "left" || action === "right") {
@@ -114,8 +125,7 @@ export function createEngine(
     }
   }
 
-  function onKeyUp(e: KeyboardEvent) {
-    const action = KEY_ACTIONS[e.code];
+  function release(action: string) {
     if (action === "down") downHeld = false;
     if (action !== "left" && action !== "right") return;
     if (heldMoves.at(-1) === action) moveTimer = MOVE_DELAY;
@@ -432,6 +442,8 @@ export function createEngine(
     resume() {
       if (state !== "idle") run();
     },
+    press,
+    release,
     destroy() {
       halt();
       state = "idle";

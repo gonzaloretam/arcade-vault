@@ -27,7 +27,7 @@ export const GAMES: Game[] = [
     icon: "🐍",
     color: "#00f5ff",
     short: "Come, crece y no choques contigo mismo.",
-    long: "Guía a la serpiente por la cuadrícula devorando frutas. Cada una te hace más larga y cada cinco aumentan la velocidad. Usa las flechas o WASD, y no choques con los bordes ni contigo mismo.",
+    long: "Guía a la serpiente por la cuadrícula devorando frutas. Cada una te hace más larga y cada cinco aumentan la velocidad. Usa las flechas, WASD o la cruceta táctil, y no choques con los bordes ni contigo mismo.",
   },
   {
     id: "arkanoid",
@@ -36,7 +36,7 @@ export const GAMES: Game[] = [
     icon: "🧱",
     color: "#ff006e",
     short: "Rompe todos los ladrillos con la pelota.",
-    long: "Mueve la paleta con las flechas o el ratón y evita que la pelota caiga. Destruye todos los ladrillos para pasar de nivel.",
+    long: "Mueve la paleta con las flechas, el ratón o el dedo y evita que la pelota caiga. Destruye todos los ladrillos para pasar de nivel.",
   },
   {
     id: "tetris",

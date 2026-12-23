@@ -23,7 +23,13 @@ import { createSounds } from "./sounds";
 
 type Break = Block & { elapsed: number };
 
-const GAME_KEYS = new Set(["ArrowLeft", "ArrowRight"]);
+const HELD_ACTIONS = new Set(["left", "right"]);
+
+const KEY_ACTIONS: Partial<Record<string, string>> = {
+  ArrowLeft: "left",
+  ArrowRight: "right",
+  Space: "launch",
+};
 
 const clamp = (value: number, min: number, max: number) =>
   Math.max(min, Math.min(max, value));
@@ -53,7 +59,7 @@ export function createEngine(
   let state: "idle" | "playing" | "dying" = "idle";
   let stateTimer = 0;
 
-  const keys = new Set<string>();
+  const held = new Set<string>();
   let frame: number | null = null;
   let lastTime: number | null = null;
 
@@ -61,19 +67,38 @@ export function createEngine(
 
   function onKeyDown(e: KeyboardEvent) {
     if (e.ctrlKey || e.altKey || e.metaKey) return;
-    if (e.code === "Space") {
-      // Con el foco en un botón o enlace, ESPACIO lo activa
-      if (e.target instanceof Element && e.target.closest("button, a")) return;
-    } else if (!GAME_KEYS.has(e.code)) return;
+    const action = KEY_ACTIONS[e.code];
+    if (!action) return;
+    // Con el foco en un botón o enlace, ESPACIO lo activa
+    if (
+      action === "launch" &&
+      e.target instanceof Element &&
+      e.target.closest("button, a")
+    )
+      return;
     e.preventDefault();
     // Las repeticiones no cuentan: una tecla mantenida al pausar no revive al reanudar
-    if (e.repeat || state !== "playing") return;
-    if (e.code === "Space") launch();
-    else keys.add(e.code);
+    if (!e.repeat) press(action);
   }
 
   function onKeyUp(e: KeyboardEvent) {
-    keys.delete(e.code);
+    const action = KEY_ACTIONS[e.code];
+    if (action) release(action);
+  }
+
+  function press(action: string) {
+    if (frame === null || state !== "playing") return;
+    if (action === "launch") launch();
+    else if (HELD_ACTIONS.has(action)) held.add(action);
+  }
+
+  function release(action: string) {
+    held.delete(action);
+  }
+
+  function drag(dx: number) {
+    if (frame === null || state !== "playing") return;
+    movePaddle(paddleX + dx);
   }
 
   function pointPaddle(e: PointerEvent) {
@@ -147,7 +172,7 @@ export function createEngine(
     } else {
       state = "dying";
       stateTimer = GAME_OVER_DELAY;
-      keys.clear();
+      held.clear();
     }
   }
 
@@ -221,8 +246,7 @@ export function createEngine(
   }
 
   function updatePaddle(dt: number) {
-    const direction =
-      Number(keys.has("ArrowRight")) - Number(keys.has("ArrowLeft"));
+    const direction = Number(held.has("right")) - Number(held.has("left"));
     if (direction === 0) return;
     movePaddle(
       paddleX + direction * PADDLE.speed * speedForLevel(hud.level) * dt,
@@ -409,7 +433,7 @@ export function createEngine(
     canvas.removeEventListener("pointermove", onPointerMove);
     canvas.removeEventListener("pointerleave", pointPaddle);
     canvas.removeEventListener("pointerdown", onPointerDown);
-    keys.clear();
+    held.clear();
     sounds.stop();
   }
 
@@ -431,6 +455,9 @@ export function createEngine(
     resume() {
       if (state !== "idle") run();
     },
+    press,
+    release,
+    drag,
     destroy() {
       halt();
       state = "idle";

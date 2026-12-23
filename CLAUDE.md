@@ -47,6 +47,8 @@ Agente `skin-designer` (`.claude/agents/`): revisa que todo juego con motor teng
 - `games/<id>/`: motor de cada juego, TypeScript sin React. Contrato en `games/types.ts`; ejemplo canónico `games/asteroids/`.
 - `games/registry.ts`: carga diferida. Estar en `GAME_LOADERS` es lo que hace jugable a un juego.
 - `components/Player.tsx`: inicio, HUD, pausa (`P` reservada) y fin de partida; el motor no los implementa.
+- `components/TouchPad.tsx` (botonera) y `components/TouchDragArea.tsx` (arrastre): controles táctiles que cada juego declara en `touch`; llegan al motor por `press`, `release` y `drag`.
+- Vista compacta: con puntero táctil (`lib/use-touch-device.ts`), `Player` cubre la ventana en partida y pausa con `data-compact`. El canvas no debe cambiar de lugar en el árbol: se perdería la partida.
 - `components/previews/`: animaciones de los juegos PRÓXIMAMENTE.
 - `public/assets/<id>/`: imágenes y sonidos. Imágenes se precargan antes de `create` (ver `games/snake/index.ts`).
 - `references/`: material de referencia solo local, ignorado por git; puede no existir.

@@ -11,5 +11,13 @@ export const arkanoid: GameModule = {
     { keys: "ESPACIO CLIC", action: "Lanzar la pelota" },
     { keys: "P", action: "Pausar y reanudar" },
   ],
+  touch: {
+    type: "drag",
+    tapAction: "launch",
+    hints: [
+      { keys: "DESLIZAR", action: "Mover la paleta" },
+      { keys: "TOCAR", action: "Lanzar la pelota" },
+    ],
+  },
   create: createEngine,
 };
