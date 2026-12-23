@@ -1,4 +1,9 @@
-export type GameHud = { score: number; lives: number; level: number };
+export type GameHud = {
+  score: number;
+  /** Sin definir en juegos sin vidas: el HUD omite VIDAS. */
+  lives?: number;
+  level: number;
+};
 
 export type GameCallbacks = {
   /** Solo se llama cuando cambia algún valor. */
@@ -19,6 +24,8 @@ export type GameEngine = {
 export type GameModule = {
   width: number;
   height: number;
+  /** HUD antes de empezar la partida. */
+  initialHud: GameHud;
   /** `keys` separa teclas con espacios: "← →" se muestra como dos teclas. */
   controls: { keys: string; action: string }[];
   create: (canvas: HTMLCanvasElement, callbacks: GameCallbacks) => GameEngine;

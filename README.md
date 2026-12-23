@@ -17,21 +17,23 @@ npx skills@latest add Klerith/fernando-skills
 
 ## Agregar un juego
 
+Empieza con `/add-game <juego>` en Claude Code: genera la spec del juego, con o sin código previo en `references/templates/started-games/`. Al aprobarla, `/spec-impl` la implementa siguiendo estos pasos.
+
 Cada juego vive en `games/<id>/`, donde `<id>` es su `id` en `lib/games.ts`. `games/asteroids/` sirve de ejemplo.
 
 1. Crea `games/<id>/` con el motor en TypeScript, sin React. Guarda todo el estado dentro de `create`.
-2. Exporta un `GameModule` (contrato en `games/types.ts`) desde `games/<id>/index.ts`: medidas, controles y `create`.
+2. Exporta un `GameModule` (contrato en `games/types.ts`) desde `games/<id>/index.ts`: medidas, `initialHud` (el HUD antes de empezar; sin `lives` si el juego no usa vidas), controles y `create`.
 3. Regístralo en `games/registry.ts`:
 
    ```ts
-   tetris: () => import("@/games/tetris").then((m) => m.tetris),
+   snake: () => import("@/games/snake").then((m) => m.snake),
    ```
 
 4. Crea una migración que lo inserte en la tabla `games` y aplícala. Sin esa fila, guardar una puntuación da error:
 
    ```sql
    insert into public.games (id, title, max_score)
-   values ('tetris', 'Tetris', 1000000);
+   values ('snake', 'Snake', 1000000);
    ```
 
    `max_score` es la puntuación más alta que acepta la base: elige un valor que ninguna partida legítima supere.

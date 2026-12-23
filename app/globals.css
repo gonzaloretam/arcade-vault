@@ -2162,23 +2162,6 @@
     animation: pv-brick-4 5.6s infinite;
   }
 
-  /* Tetris */
-  .pv-board {
-    animation: pv-board 7s infinite;
-  }
-  .pv-z {
-    animation: pv-z 7s infinite;
-  }
-  .pv-o {
-    animation: pv-o 7s infinite;
-  }
-  .pv-line {
-    animation: pv-line 7s step-end infinite;
-  }
-  .pv-drop {
-    animation: pv-drop 7s step-end infinite;
-  }
-
   /* Pac-Man */
   .pv-run {
     animation: pv-run 6s linear infinite;
@@ -2385,74 +2368,6 @@
   }
   100% {
     opacity: 1;
-  }
-}
-
-@keyframes pv-board {
-  0%,
-  100% {
-    opacity: 0;
-  }
-  3%,
-  96% {
-    opacity: 1;
-  }
-}
-@keyframes pv-z {
-  0% {
-    transform: translateY(-88px);
-    animation-timing-function: steps(11);
-  }
-  32%,
-  100% {
-    transform: translateY(0);
-  }
-}
-@keyframes pv-o {
-  0% {
-    opacity: 0;
-    transform: translateY(-96px);
-    animation-timing-function: step-end;
-  }
-  36% {
-    opacity: 1;
-    transform: translateY(-96px);
-    animation-timing-function: steps(12);
-  }
-  68%,
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-@keyframes pv-line {
-  0% {
-    opacity: 1;
-  }
-  70% {
-    opacity: 0.2;
-  }
-  73% {
-    opacity: 1;
-  }
-  76% {
-    opacity: 0.2;
-  }
-  79% {
-    opacity: 1;
-  }
-  82%,
-  100% {
-    opacity: 0;
-  }
-}
-@keyframes pv-drop {
-  0% {
-    transform: translateY(0);
-  }
-  85%,
-  100% {
-    transform: translateY(8px);
   }
 }
 

@@ -36,7 +36,7 @@ export function createEngine(
   let asteroids: Asteroid[] = [];
   let particles: Particle[] = [];
   let powerUps: PowerUp[] = [];
-  let hud: GameHud = { score: 0, lives: INITIAL_LIVES, level: 1 };
+  let hud: Required<GameHud> = { score: 0, lives: INITIAL_LIVES, level: 1 };
   let sentHud: GameHud | null = null;
 
   let state: "idle" | "playing" | "dead" | "dying" = "idle";
