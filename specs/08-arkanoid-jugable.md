@@ -1,6 +1,6 @@
 # SPEC 08 — Arkanoid: juego jugable con ranking
 
-> **Estado:** Implmented
+> **Estado:** Implemented
 > **Depende de:** SPEC 05, SPEC 06, SPEC 07
 > **Fecha:** 2026-12-23
 > **Objetivo:** Hacer jugable Arkanoid en `/juegos/arkanoid/jugar`, portando `references/templates/started-games/04-arkanoid` a TypeScript, con su ranking global.

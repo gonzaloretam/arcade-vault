@@ -17,7 +17,7 @@ npx skills@latest add Klerith/fernando-skills
 
 ## Agregar un juego
 
-Empieza con `/add-game <juego>` en Claude Code: genera la spec del juego, con o sin código previo en `references/templates/started-games/`. Al aprobarla, `/spec-impl` la implementa siguiendo estos pasos.
+Empieza con `/add-game <juego>` en Claude Code: genera la spec del juego, con o sin código previo en `references/templates/started-games/`. Al aprobarla, `/spec-impl` la implementa siguiendo estos pasos. Como alternativa, el agente `game-jam` recibe un tema o un juego y escribe 2 o 3 specs por etapas en `specs/game-jam/<id>/`, sin hacer preguntas.
 
 Cada juego vive en `games/<id>/`, donde `<id>` es su `id` en `lib/games.ts`. `games/asteroids/` sirve de ejemplo.
 
@@ -45,6 +45,16 @@ El motor debe:
 - Llamar a `onHud` solo cuando cambie un valor y a `onGameOver` una vez por partida.
 - Detener el bucle, quitar los listeners y olvidar las teclas pulsadas en `pause` y `destroy`.
 - Soportar varias llamadas a `destroy`: Strict Mode monta dos veces en desarrollo.
+
+### Skins
+
+Un juego puede ofrecer varios aspectos, que se eligen en la pantalla de inicio o en el HUD, también durante la partida. Para agregarlos:
+
+- Declara `skins` en el `GameModule`, con al menos `clasico`, `neon` y `retro`. `clasico` es la skin por defecto. Sin `skins`, el selector no aparece.
+- El motor recibe el `id` elegido como tercer parámetro de `create` y busca sus valores en `games/<id>/skins.ts`. Ejemplo: `games/asteroids/skins.ts`.
+- El motor implementa `setSkin(id)`: cambia el aspecto sin alterar la partida y, en pausa, redibuja el cuadro. Con eso el selector del HUD funciona sin tocar la interfaz.
+- Una skin solo cambia el aspecto, nunca la jugabilidad.
+- La preferencia se guarda en `localStorage`, en `av:v1:skin:<id>`. No cambies el `id` de una skin ya publicada.
 
 ## Configuración
 

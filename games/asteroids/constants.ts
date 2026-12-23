@@ -2,16 +2,6 @@
 export const WIDTH = 800;
 export const HEIGHT = 600;
 
-/** Paleta de app/globals.css, fija aquí porque el canvas no resuelve variables CSS. */
-export const COLORS = {
-  background: "#000",
-  ship: "#00f5ff",
-  asteroid: "#b48aff",
-  bullet: "#f5ff00",
-  flame: "#ff006e",
-  powerUp: "#00ff88",
-} as const;
-
 export const MAX_DT = 0.05;
 
 export const INITIAL_LIVES = 3;

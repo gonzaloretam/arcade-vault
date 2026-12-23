@@ -10,10 +10,12 @@ import {
 } from "react";
 import GameCanvas, { type GameCanvasHandle } from "@/components/GameCanvas";
 import GameOverModal from "@/components/GameOverModal";
+import SkinPicker from "@/components/SkinPicker";
 import { GAME_LOADERS } from "@/games/registry";
-import type { GameHud, GameModule } from "@/games/types";
+import { DEFAULT_SKIN, type GameHud, type GameModule } from "@/games/types";
 import type { User } from "@/lib/auth";
 import { formatScore, type Game } from "@/lib/games";
+import { saveSkin, useSkin } from "@/lib/storage";
 import { useUser } from "@/lib/use-user";
 
 /** Mientras el módulo carga. */
@@ -28,11 +30,14 @@ function HudBar({
   game,
   hud,
   user,
+  skins,
   children,
 }: {
   game: Game;
   hud: GameHud;
   user: User | null;
+  /** Selector de skins; ocupa su propia fila. */
+  skins: ReactNode;
   children: ReactNode;
 }) {
   return (
@@ -57,6 +62,7 @@ function HudBar({
           SALIR
         </Link>
       </span>
+      {skins}
     </div>
   );
 }
@@ -76,6 +82,17 @@ function EnginePlayer({
   const [phase, setPhase] = useState<Phase>("loading");
   const [hud, setHud] = useState<GameHud | null>(null);
   const [finalScore, setFinalScore] = useState(0);
+  const savedSkin = useSkin(game.id);
+  const [lockedSkin, setLockedSkin] = useState<string>();
+  /** El selector toma el foco al volver desde CAMBIAR SKIN. */
+  const [focusSkins, setFocusSkins] = useState(false);
+
+  // En partida solo la cambia el selector del HUD, no la preferencia de otra pestaña.
+  const selectedSkin =
+    module?.skins &&
+    (module.skins.find((s) => s.id === savedSkin)?.id ?? DEFAULT_SKIN);
+  const inGame = phase === "playing" || phase === "paused" || phase === "over";
+  const skinId = inGame ? lockedSkin : selectedSkin;
 
   useEffect(() => {
     let active = true;
@@ -105,7 +122,20 @@ function EnginePlayer({
 
   const start = () => {
     canvas.current?.start();
+    setLockedSkin(skinId);
+    setFocusSkins(false);
     setPhase("playing");
+  };
+  const selectSkin = (id: string) => {
+    saveSkin(game.id, id);
+    if (inGame) setLockedSkin(id);
+    // El clic deja el foco en el selector; en pausa se queda para seguir con el teclado
+    if (phase === "playing") canvas.current?.focus();
+  };
+  const changeSkin = () => {
+    setHud(null);
+    setFocusSkins(true);
+    setPhase("ready");
   };
   const pause = () => {
     canvas.current?.pause();
@@ -150,6 +180,17 @@ function EnginePlayer({
         game={game}
         hud={hud ?? module?.initialHud ?? LOADING_HUD}
         user={user}
+        skins={
+          module?.skins &&
+          skinId && (
+            <SkinPicker
+              skins={module.skins}
+              value={skinId}
+              onChange={selectSkin}
+              disabled={phase === "over"}
+            />
+          )
+        }
       >
         <button
           type="button"
@@ -167,6 +208,7 @@ function EnginePlayer({
               ref={canvas}
               module={module}
               label={`Área de juego de ${game.title}`}
+              skinId={skinId}
               onHud={setHud}
               onGameOver={(score) => {
                 setFinalScore(score);
@@ -208,6 +250,14 @@ function EnginePlayer({
                   </div>
                 ))}
               </dl>
+              {module.skins && selectedSkin && (
+                <SkinPicker
+                  skins={module.skins}
+                  value={selectedSkin}
+                  onChange={selectSkin}
+                  autoFocus={focusSkins}
+                />
+              )}
               <p className="crt-keyboard-note">ESTE JUEGO REQUIERE TECLADO.</p>
               <div>
                 <button type="button" className="btn btn-y" onClick={start}>
@@ -234,6 +284,7 @@ function EnginePlayer({
           score={finalScore}
           user={user}
           onReplay={start}
+          onChangeSkin={module?.skins && changeSkin}
         />
       )}
     </>
