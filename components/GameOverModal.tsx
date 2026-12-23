@@ -1,14 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type MouseEvent,
+} from "react";
 import type { User } from "@/lib/auth";
 import { formatScore, type Game } from "@/lib/games";
 import { submitScore } from "@/lib/scores";
 import { saveScore } from "@/lib/storage";
 
 const SAVED_TEXT = "PUNTUACIÓN GUARDADA";
-/** Tiempo sin aceptar Espacio ni Enter al abrir, por si el jugador seguía disparando. */
+/** Tiempo sin aceptar Espacio, Enter ni clics al abrir, por si el jugador seguía disparando. */
 const KEY_GUARD_MS = 600;
 
 type Status = "idle" | "saving" | "saved" | "error";
@@ -47,12 +53,19 @@ export default function GameOverModal({
     openedAt.current = performance.now();
   }, []);
 
+  const inGuard = () => performance.now() - openedAt.current < KEY_GUARD_MS;
+
   // También descarta la repetición de una tecla que quedó pulsada desde la partida.
   const guardKeys = (e: KeyboardEvent) => {
     if (e.key !== " " && e.key !== "Enter") return;
-    if (e.repeat || performance.now() - openedAt.current < KEY_GUARD_MS) {
-      e.preventDefault();
-    }
+    if (e.repeat || inGuard()) e.preventDefault();
+  };
+
+  // Un dedo que seguía jugando puede caer justo donde aparece un botón.
+  const guardClicks = (e: MouseEvent) => {
+    if (!inGuard()) return;
+    e.preventDefault();
+    e.stopPropagation();
   };
 
   // Efecto de máquina de escribir de la confirmación.
@@ -99,6 +112,7 @@ export default function GameOverModal({
       aria-labelledby="game-over-title"
       onKeyDownCapture={guardKeys}
       onKeyUpCapture={guardKeys}
+      onClickCapture={guardClicks}
     >
       <div className="pnl">
         <h2 id="game-over-title">FIN DEL JUEGO</h2>

@@ -22,7 +22,7 @@ Empieza con `/add-game <juego>` en Claude Code: genera la spec del juego, con o 
 Cada juego vive en `games/<id>/`, donde `<id>` es su `id` en `lib/games.ts`. `games/asteroids/` sirve de ejemplo.
 
 1. Crea `games/<id>/` con el motor en TypeScript, sin React. Guarda todo el estado dentro de `create`.
-2. Exporta un `GameModule` (contrato en `games/types.ts`) desde `games/<id>/index.ts`: medidas, `initialHud` (el HUD antes de empezar; sin `lives` si el juego no usa vidas), controles y `create`.
+2. Exporta un `GameModule` (contrato en `games/types.ts`) desde `games/<id>/index.ts`: medidas, `initialHud` (el HUD antes de empezar; sin `lives` si el juego no usa vidas), controles de teclado, controles táctiles (`touch`) y `create`.
 3. Regístralo en `games/registry.ts`:
 
    ```ts
@@ -45,6 +45,22 @@ El motor debe:
 - Llamar a `onHud` solo cuando cambie un valor y a `onGameOver` una vez por partida.
 - Detener el bucle, quitar los listeners y olvidar las teclas pulsadas en `pause` y `destroy`.
 - Soportar varias llamadas a `destroy`: Strict Mode monta dos veces en desarrollo.
+
+### Controles táctiles
+
+En dispositivos con puntero principal táctil, el reproductor cubre toda la ventana durante la partida y muestra los controles que declara el juego. El motor recibe acciones, no teclas, y no sabe de dónde vienen. Para agregarlos, declara `touch` en el `GameModule`, con uno de estos tipos:
+
+- `type: "buttons"`: botonera en pantalla. Cada botón indica su `slot` (`up`, `down`, `left` y `right` forman la cruceta; `primary` y `secondary` son las acciones), la `action` que recibe el motor, el `text` visible y el `label` accesible. Ejemplo: `games/asteroids/`.
+- `type: "drag"`: arrastrar en cualquier parte de la pantalla, menos el HUD. Un toque corto envía `tapAction`. Ejemplo: `games/arkanoid/`.
+
+En ambos, `hints` son las instrucciones que reemplazan a `controls` en la pantalla de inicio. Sin `touch`, el juego avisa que requiere teclado.
+
+El motor debe:
+
+- Implementar `press(action)` y `release(action)` y, con `type: "drag"`, también `drag(dx)`, en unidades lógicas del canvas.
+- Traducir cada tecla a una acción y usar la misma lógica para el teclado y el táctil.
+- Ignorar las acciones desconocidas y las que lleguen sin una partida en curso.
+- Olvidar las acciones mantenidas en `pause` y `destroy`.
 
 ### Skins
 

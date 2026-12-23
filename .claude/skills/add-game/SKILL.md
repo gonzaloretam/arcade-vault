@@ -71,6 +71,7 @@ Preguntar con `AskUserQuestion`, en bloques de hasta 4, con la recomendación pr
 - **Puntos:** eventos que suman y `max_score` propuesto (ver `portado.md`).
 - **Vidas y final:** qué termina la partida y qué pasa al completar el último nivel.
 - **Controles:** teclas y, si corresponde, ratón. `P` está reservada para la pausa.
+- **Controles táctiles:** botonera (`buttons`) o arrastre (`drag`), con la acción y el texto de cada botón. Ver `TouchControls` en `games/types.ts`.
 - **Aspecto:** neón con la paleta de Arcade Vault (recomendado) o assets originales.
 - **Sonido:** fuera de alcance salvo que el usuario lo pida.
 - **Ficha del catálogo**, solo si es nuevo: título, categoría, icono, color, textos corto y largo.
@@ -94,4 +95,5 @@ Terminar cuando se pueda responder sin suponer nada: qué archivos cambian, cuá
 
 - No escribir código de la app, no crear ramas, no aplicar migraciones ni consultar la base remota.
 - No aprobar la spec: lo hace el usuario.
-- No ampliar el alcance: controles táctiles, gamepad, anti-trampas y multijugador van en su propia spec.
+- Los controles táctiles son parte de la spec de cada juego.
+- No ampliar el alcance: gamepad, anti-trampas y multijugador van en su propia spec.

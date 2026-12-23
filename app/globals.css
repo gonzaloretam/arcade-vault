@@ -769,13 +769,7 @@
     outline-offset: 2px;
   }
   .crt-placeholder .crt-keyboard-note {
-    display: none;
     color: var(--ye);
-  }
-  @media (hover: none) and (pointer: coarse) {
-    .crt-placeholder .crt-keyboard-note {
-      display: block;
-    }
   }
   @media (max-width: 600px) {
     .crt-start {
@@ -820,6 +814,228 @@
     }
   }
 
+  /* --- Vista compacta: partida en dispositivos táctiles --- */
+  .player[data-compact] {
+    --hud-h: 44px;
+    /* Espacio útil, sin las zonas que tapa el dispositivo */
+    --free-w: calc(
+      100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)
+    );
+    --free-h: calc(
+      100dvh - env(safe-area-inset-top, 0px) -
+        env(safe-area-inset-bottom, 0px) - var(--hud-h)
+    );
+    /* Alto que se reserva para los controles y ancho máximo del monitor */
+    --pad-h: 140px;
+    --max-w: var(--free-w);
+
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 40;
+    height: 100dvh;
+    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+      env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+    display: grid;
+    grid-template: var(--hud-h) auto minmax(var(--pad-h), 1fr) / 3fr 2fr;
+    overflow: hidden;
+    overscroll-behavior: none;
+    background: var(--bg);
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .player[data-compact],
+  .player[data-compact] * {
+    touch-action: none;
+  }
+  .player[data-compact] .hud {
+    grid-area: 1 / 1 / 2 / -1;
+    flex-wrap: nowrap;
+    gap: 10px;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0 8px;
+    font-size: 8px;
+    white-space: nowrap;
+  }
+  .player[data-compact] .hud b {
+    display: block;
+    margin-top: 5px;
+    font-size: 10px;
+  }
+  .player[data-compact] .hud .btn {
+    padding: 11px 8px;
+    font-size: 8px;
+  }
+  .player[data-compact] .crt-bezel {
+    grid-area: 2 / 1 / 3 / -1;
+    place-self: center;
+    /* 4px: el borde de 2px de cada lado queda fuera del 4:3 */
+    width: min(
+      var(--max-w),
+      (var(--free-h) - var(--pad-h) - 4px) * 4 / 3 + 4px
+    );
+    max-width: none;
+    padding: 0;
+    border: 2px solid var(--edge);
+    border-radius: 0;
+    background: #000;
+    box-shadow: none;
+  }
+  .player[data-compact] .crt-screen {
+    border-radius: 0;
+  }
+  .crt-pause-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+  }
+  .player[data-compact] .crt-pause {
+    padding: 8px;
+  }
+  .player[data-compact] .crt-title {
+    font-size: 16px;
+  }
+
+  /* Cada grupo mide su espacio para dar tamaño a los botones */
+  .touch-group {
+    grid-row: 3;
+    container-type: size;
+    display: grid;
+    place-items: center;
+  }
+  .touch-dpad {
+    --key: clamp(44px, min((100cqw - 8px) / 3, 100cqh / 3), 72px);
+    grid-column: 1;
+  }
+  .touch-actions {
+    --key: clamp(44px, min((100cqw - 28px) / 2, (100cqh - 12px) / 2), 72px);
+    grid-column: 2;
+  }
+  .touch-dpad:last-child {
+    grid-column: 1 / -1;
+  }
+  .touch-keys {
+    display: grid;
+  }
+  .touch-dpad .touch-keys {
+    grid-template: repeat(3, var(--key)) / repeat(3, var(--key));
+  }
+  .touch-actions .touch-keys {
+    grid-template: repeat(2, var(--key)) / repeat(2, var(--key));
+    gap: 12px;
+  }
+  .touch-key {
+    --ink: var(--cy);
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 2px solid var(--ink);
+    background: color-mix(in srgb, var(--ink) 10%, #000);
+    color: var(--ink);
+    font-family: var(--font-pixel);
+    font-size: calc(var(--key) * 0.15);
+    line-height: 1;
+  }
+  .touch-key[data-symbol] {
+    font-family: var(--font-mono);
+    font-size: calc(var(--key) * 0.5);
+    font-weight: 700;
+  }
+  .touch-key[data-pressed] {
+    background: var(--ink);
+    color: #000;
+  }
+  .touch-key:disabled {
+    opacity: 0.5;
+  }
+  .touch-key[data-slot="up"] {
+    grid-area: 1 / 2;
+  }
+  .touch-key[data-slot="left"] {
+    grid-area: 2 / 1;
+  }
+  .touch-key[data-slot="right"] {
+    grid-area: 2 / 3;
+  }
+  .touch-key[data-slot="down"] {
+    grid-area: 3 / 2;
+  }
+  /* Pulsadores redondos, como los de un mueble arcade */
+  .touch-actions .touch-key {
+    border-width: 3px;
+    border-radius: 50%;
+  }
+  .touch-key[data-slot="secondary"] {
+    --ink: var(--ye);
+    grid-area: 1 / 1;
+  }
+  .touch-key[data-slot="primary"] {
+    --ink: var(--mg);
+    grid-area: 2 / 2;
+  }
+
+  /* Cubre el monitor y los controles, pero no el HUD */
+  .touch-drag {
+    grid-area: 2 / 1 / -1 / -1;
+    z-index: 1;
+    display: grid;
+    grid-template-rows: subgrid;
+  }
+  .touch-drag[data-disabled] {
+    pointer-events: none;
+  }
+  .touch-drag p {
+    grid-row: 2;
+    place-self: center;
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--cy);
+  }
+  .touch-drag[data-disabled] p {
+    opacity: 0.5;
+  }
+
+  @media (orientation: landscape) {
+    .player[data-compact] {
+      --hud-h: 36px;
+      --pad-h: 0px;
+      --max-w: calc(var(--free-w) - 280px);
+      grid-template: var(--hud-h) minmax(0, 1fr) / minmax(
+          140px,
+          1fr
+        ) auto minmax(140px, 1fr);
+    }
+    .player[data-compact] .hud b {
+      display: inline;
+      margin: 0;
+    }
+    .player[data-compact] .hud .btn {
+      padding-block: 8px;
+    }
+    .player[data-compact] .crt-bezel {
+      grid-area: 2 / 2;
+    }
+    .touch-group {
+      grid-row: 2;
+    }
+    .touch-dpad,
+    .touch-dpad:last-child {
+      grid-column: 1;
+    }
+    .touch-actions {
+      grid-column: 3;
+    }
+    .touch-drag p {
+      display: none;
+    }
+  }
+
   /* --- Modal (fin del juego) --- */
   .modal {
     position: fixed;
@@ -829,6 +1045,8 @@
     display: grid;
     place-items: center;
     padding: 20px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
   .modal .pnl {
     max-width: 420px;

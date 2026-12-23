@@ -46,6 +46,8 @@ const KEY_DIRECTIONS: Partial<Record<string, Direction>> = {
   KeyD: "right",
 };
 
+const isDirection = (action: string): action is Direction =>
+  Object.hasOwn(VECTORS, action);
 const isHorizontal = (direction: Direction) => VECTORS[direction].x !== 0;
 const sameCell = (a: Cell, b: Cell) => a.col === b.col && a.row === b.row;
 const pick = <T>(items: readonly T[]): T =>
@@ -89,11 +91,16 @@ export function createSnake(sheet: HTMLImageElement): GameModule["create"] {
       const turn = KEY_DIRECTIONS[e.code];
       if (!turn) return;
       e.preventDefault();
-      if (e.repeat || state !== "playing" || turns.length >= MAX_TURNS) return;
+      if (!e.repeat) press(turn);
+    }
+
+    function press(action: string) {
+      if (!isDirection(action) || frame === null) return;
+      if (state !== "playing" || turns.length >= MAX_TURNS) return;
 
       // Mismo eje: es la misma dirección o la opuesta
       const last = turns.at(-1) ?? direction;
-      if (isHorizontal(turn) !== isHorizontal(last)) turns.push(turn);
+      if (isHorizontal(action) !== isHorizontal(last)) turns.push(action);
     }
 
     /* ---------- Reglas ---------- */
@@ -310,6 +317,9 @@ export function createSnake(sheet: HTMLImageElement): GameModule["create"] {
       resume() {
         if (state !== "idle") run();
       },
+      press,
+      // Cada pulsación es un giro: no hay nada mantenido que soltar
+      release() {},
       destroy() {
         halt();
         state = "idle";

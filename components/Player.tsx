@@ -11,11 +11,14 @@ import {
 import GameCanvas, { type GameCanvasHandle } from "@/components/GameCanvas";
 import GameOverModal from "@/components/GameOverModal";
 import SkinPicker from "@/components/SkinPicker";
+import TouchDragArea from "@/components/TouchDragArea";
+import TouchPad from "@/components/TouchPad";
 import { GAME_LOADERS } from "@/games/registry";
 import { DEFAULT_SKIN, type GameHud, type GameModule } from "@/games/types";
 import type { User } from "@/lib/auth";
 import { formatScore, type Game } from "@/lib/games";
 import { saveSkin, useSkin } from "@/lib/storage";
+import { useTouchDevice } from "@/lib/use-touch-device";
 import { useUser } from "@/lib/use-user";
 
 /** Mientras el módulo carga. */
@@ -31,6 +34,7 @@ function HudBar({
   hud,
   user,
   skins,
+  compact,
   children,
 }: {
   game: Game;
@@ -38,13 +42,17 @@ function HudBar({
   user: User | null;
   /** Selector de skins; ocupa su propia fila. */
   skins: ReactNode;
+  /** Solo los datos de la partida y la pausa. */
+  compact: boolean;
   children: ReactNode;
 }) {
   return (
     <div className="hud">
-      <span>
-        JUGADOR <b>{user ? user.name : "INVITADO"}</b>
-      </span>
+      {!compact && (
+        <span>
+          JUGADOR <b>{user ? user.name : "INVITADO"}</b>
+        </span>
+      )}
       <span>
         PUNTUACIÓN <b>{formatScore(hud.score)}</b>
       </span>
@@ -58,11 +66,13 @@ function HudBar({
       </span>
       <span style={{ display: "flex", gap: 6 }}>
         {children}
-        <Link className="btn btn-m" href={`/juegos/${game.id}`}>
-          SALIR
-        </Link>
+        {!compact && (
+          <Link className="btn btn-m" href={`/juegos/${game.id}`}>
+            SALIR
+          </Link>
+        )}
       </span>
-      {skins}
+      {!compact && skins}
     </div>
   );
 }
@@ -77,6 +87,7 @@ function EnginePlayer({
   load: () => Promise<GameModule>;
 }) {
   const user = useUser();
+  const touchDevice = useTouchDevice();
   const canvas = useRef<GameCanvasHandle>(null);
   const [module, setModule] = useState<GameModule | null>(null);
   const [phase, setPhase] = useState<Phase>("loading");
@@ -93,6 +104,11 @@ function EnginePlayer({
     (module.skins.find((s) => s.id === savedSkin)?.id ?? DEFAULT_SKIN);
   const inGame = phase === "playing" || phase === "paused" || phase === "over";
   const skinId = inGame ? lockedSkin : selectedSkin;
+
+  const touch = touchDevice ? module?.touch : undefined;
+  /** El reproductor cubre la ventana y muestra los controles táctiles. */
+  const compact =
+    touch !== undefined && (phase === "playing" || phase === "paused");
 
   useEffect(() => {
     let active = true;
@@ -172,25 +188,47 @@ function EnginePlayer({
     };
   }, [phase]);
 
+  // Al girar, los controles cambian de lugar bajo los dedos.
+  useEffect(() => {
+    if (!compact || phase !== "playing") return;
+    const portrait = window.matchMedia("(orientation: portrait)");
+    portrait.addEventListener("change", pause);
+    return () => portrait.removeEventListener("change", pause);
+  }, [compact, phase]);
+
+  // El cleanup también corre cuando Next oculta la página.
+  useLayoutEffect(() => {
+    if (!compact) return;
+    const { style } = document.body;
+    const previous = style.overflow;
+    style.overflow = "hidden";
+    return () => {
+      style.overflow = previous;
+    };
+  }, [compact]);
+
+  const press = (action: string) => canvas.current?.press(action);
+  const release = (action: string) => canvas.current?.release(action);
+
+  const skinPicker = module?.skins && skinId && (
+    <SkinPicker
+      skins={module.skins}
+      value={skinId}
+      onChange={selectSkin}
+      disabled={phase === "over"}
+    />
+  );
+
   const title = game.title.toUpperCase();
 
   return (
-    <>
+    <div className="player" data-compact={compact || undefined}>
       <HudBar
         game={game}
         hud={hud ?? module?.initialHud ?? LOADING_HUD}
         user={user}
-        skins={
-          module?.skins &&
-          skinId && (
-            <SkinPicker
-              skins={module.skins}
-              value={skinId}
-              onChange={selectSkin}
-              disabled={phase === "over"}
-            />
-          )
-        }
+        skins={skinPicker}
+        compact={compact}
       >
         <button
           type="button"
@@ -239,7 +277,7 @@ function EnginePlayer({
             <div className="crt-placeholder crt-start">
               <h2 className="crt-title">{title}</h2>
               <dl className="crt-controls">
-                {module.controls.map(({ keys, action }) => (
+                {(touch?.hints ?? module.controls).map(({ keys, action }) => (
                   <div key={keys}>
                     <dt>
                       {keys.split(" ").map((key) => (
@@ -258,7 +296,11 @@ function EnginePlayer({
                   autoFocus={focusSkins}
                 />
               )}
-              <p className="crt-keyboard-note">ESTE JUEGO REQUIERE TECLADO.</p>
+              {touchDevice && !module.touch && (
+                <p className="crt-keyboard-note">
+                  ESTE JUEGO REQUIERE TECLADO.
+                </p>
+              )}
               <div>
                 <button type="button" className="btn btn-y" onClick={start}>
                   JUGAR
@@ -269,15 +311,39 @@ function EnginePlayer({
           {phase === "paused" && (
             <div className="crt-placeholder crt-pause">
               <h2 className="crt-title">PAUSA</h2>
-              <div>
+              <div className="crt-pause-actions">
                 <button type="button" className="btn btn-y" onClick={resume}>
                   REANUDAR
                 </button>
+                {compact && (
+                  <Link className="btn btn-m" href={`/juegos/${game.id}`}>
+                    SALIR
+                  </Link>
+                )}
               </div>
+              {compact && skinPicker}
             </div>
           )}
         </div>
       </div>
+      {compact && touch.type === "buttons" && (
+        <TouchPad
+          buttons={touch.buttons}
+          disabled={phase !== "playing"}
+          onPress={press}
+          onRelease={release}
+        />
+      )}
+      {compact && touch.type === "drag" && (
+        <TouchDragArea
+          disabled={phase !== "playing"}
+          onDrag={(dx) => canvas.current?.drag(dx)}
+          onTap={() => {
+            press(touch.tapAction);
+            release(touch.tapAction);
+          }}
+        />
+      )}
       {phase === "over" && (
         <GameOverModal
           game={game}
@@ -287,6 +353,6 @@ function EnginePlayer({
           onChangeSkin={module?.skins && changeSkin}
         />
       )}
-    </>
+    </div>
   );
 }

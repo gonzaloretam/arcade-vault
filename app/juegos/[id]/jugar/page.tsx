@@ -27,7 +27,7 @@ export async function generateMetadata({
 /** Misma estructura que el reproductor, para que no salte al cargar. */
 function PlayerFallback() {
   return (
-    <>
+    <div className="player">
       <div className="hud" style={{ visibility: "hidden" }}>
         <span className="btn">PAUSA</span>
       </div>
@@ -38,7 +38,7 @@ function PlayerFallback() {
           </div>
         </div>
       </div>
-    </>
+    </div>
   );
 }
 

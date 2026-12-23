@@ -12,7 +12,7 @@ import type { AsteroidsSkin, SkinColor } from "./skins";
 type Ctx = CanvasRenderingContext2D;
 
 /** Códigos (`KeyboardEvent.code`) de las teclas mantenidas. */
-export type HeldKeys = ReadonlySet<string>;
+export type HeldActions = ReadonlySet<string>;
 
 const wrap = (v: number, max: number) => ((v % max) + max) % max;
 export const rand = (min: number, max: number) =>
@@ -198,16 +198,16 @@ export class Ship {
     this.dead = false;
   }
 
-  update(dt: number, keys: HeldKeys) {
+  update(dt: number, held: HeldActions) {
     if (this.dead) return;
     if (this.invincible > 0) this.invincible -= dt;
     if (this.shootCooldown > 0) this.shootCooldown -= dt;
     if (this.tripleShot > 0) this.tripleShot -= dt;
 
-    if (keys.has("ArrowLeft")) this.angle -= SHIP.rotation * dt;
-    if (keys.has("ArrowRight")) this.angle += SHIP.rotation * dt;
+    if (held.has("left")) this.angle -= SHIP.rotation * dt;
+    if (held.has("right")) this.angle += SHIP.rotation * dt;
 
-    this.thrusting = keys.has("ArrowUp");
+    this.thrusting = held.has("thrust");
     if (this.thrusting) {
       this.vx += Math.cos(this.angle) * SHIP.thrust * dt;
       this.vy += Math.sin(this.angle) * SHIP.thrust * dt;

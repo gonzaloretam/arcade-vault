@@ -14,6 +14,10 @@ export type GameCanvasHandle = Pick<
   "start" | "pause" | "resume"
 > & {
   focus: () => void;
+  press: (action: string) => void;
+  release: (action: string) => void;
+  /** Recibe píxeles CSS; el motor recibe unidades lógicas del canvas. */
+  drag: (pixels: number) => void;
 };
 
 type Props = GameCallbacks & {
@@ -78,6 +82,18 @@ export default function GameCanvas({
       resume() {
         engineRef.current?.resume();
         focus();
+      },
+      press(action) {
+        engineRef.current?.press?.(action);
+      },
+      release(action) {
+        engineRef.current?.release?.(action);
+      },
+      drag(pixels) {
+        const canvas = canvasRef.current;
+        const visible = canvas?.getBoundingClientRect().width;
+        if (!canvas || !visible) return;
+        engineRef.current?.drag?.((pixels * canvas.width) / visible);
       },
     };
   }, []);
