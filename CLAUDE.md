@@ -30,6 +30,8 @@ Agente `game-jam` (`.claude/agents/`): recibe un tema o un juego clásico y escr
 
 Agente `skin-designer` (`.claude/agents/`): revisa que todo juego con motor tenga al menos las skins `clasico` (default, el aspecto actual), `neon` y `retro`, y escribe specs `Draft` en `specs/` con las que falten. No escribe código. Usarlo después de implementar un juego.
 
+Agente `mobile-porter` (`.claude/agents/`): revisa páginas y juegos en el navegador, con emulación táctil, de 320 px a escritorio, y escribe specs `Draft` en `specs/` con las correcciones. Se basa en `specs/11-controles-tactiles.md`. No escribe código. Requiere `npm run dev` activo y el MCP de Playwright. Usarlo después de implementar una pantalla o un juego.
+
 `/spec` y `/spec-impl` vienen de `Klerith/fernando-skills` (`npx skills@latest add Klerith/fernando-skills`); `/add-game` es propia del repo (`.claude/skills/add-game/`).
 
 ## Comandos
