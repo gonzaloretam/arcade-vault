@@ -17,7 +17,7 @@ npx skills@latest add Klerith/fernando-skills
 
 ## Agregar un juego
 
-Empieza con `/add-game <juego>` en Claude Code: genera la spec del juego, con o sin código previo en `references/templates/started-games/`. Al aprobarla, `/spec-impl` la implementa siguiendo estos pasos. Como alternativa, el agente `game-jam` recibe un tema o un juego y escribe 2 o 3 specs por etapas en `specs/game-jam/<id>/`, sin hacer preguntas.
+Empieza con `/add-game <juego>` en Claude Code: genera la spec del juego, con o sin código previo en `references/templates/started-games/`. Al aprobarla, `/spec-impl-game` la implementa siguiendo estos pasos y luego lanza los agentes `skin-designer` y `mobile-porter`, que revisan skins y móvil. Como alternativa, el agente `game-jam` recibe un tema o un juego y escribe 2 o 3 specs por etapas en `specs/game-jam/<id>/`, sin hacer preguntas.
 
 Cada juego vive en `games/<id>/`, donde `<id>` es su `id` en `lib/games.ts`. `games/asteroids/` sirve de ejemplo.
 

@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Arcade Vault: plataforma para jugar online y competir por la mayor cantidad de puntos. UI y textos en español.
 
-- Jugables, con ranking global: Asteroids, Tetris, Arkanoid, Snake (ver referencias `\references\implemented-games.md`)
+- Jugables, con ranking global: Asteroids, Tetris, Arkanoid, Snake, Turno Nocturno (ver referencias `\references\implemented-games.md`)
 - PRÓXIMAMENTE (en catálogo, sin motor): Pac-Man, Space Invaders.
 - Auth con Supabase (email, Google, GitHub). Sin sesión se juega como invitado.
 - Formulario de contacto en `/about` con Resend.
@@ -17,22 +17,23 @@ Arcade Vault: plataforma para jugar online y competir por la mayor cantidad de p
 
 **Spec Driven Design**: escribir la spec en `specs/NN-slug.md` antes de implementar. El usuario la aprueba (`Draft` → `Approved`); al terminar queda `Implemented`. Opciones en `specs/.spec-config.yml`: `/spec-impl` crea la rama `spec-NN-slug` y no hace commits.
 
-| Skill              | Uso                                                                  |
-| ------------------ | -------------------------------------------------------------------- |
-| `/spec`            | Spec de una funcionalidad                                            |
-| `/add-game`        | Spec de un juego nuevo o portado; usar en vez de `/spec` para juegos |
-| `/spec-impl`       | Implementar una spec aprobada                                        |
-| `/frontend-design` | Usar siempre al diseñar interfaz                                     |
+| Skill              | Uso                                                                                                 |
+| ------------------ | --------------------------------------------------------------------------------------------------- |
+| `/spec`            | Spec de una funcionalidad                                                                           |
+| `/add-game`        | Spec de un juego nuevo o portado; usar en vez de `/spec` para juegos                                |
+| `/spec-impl`       | Implementar una spec aprobada                                                                       |
+| `/spec-impl-game`  | Implementar la spec aprobada de un juego; al terminar lanza `skin-designer` y luego `mobile-porter` |
+| `/frontend-design` | Usar siempre al diseñar interfaz                                                                    |
 
 Agente `game-planner` (`.claude/agents/`): decide qué juego agregar, antes de `/add-game`. Recuerda sus sugerencias en `.claude/agent-memory/game-planner/`; informarle si el usuario acepta, rechaza o pospone una.
 
-Agente `game-jam` (`.claude/agents/`): recibe un tema o un juego clásico y escribe, sin preguntar, 2 o 3 specs `Draft` en `specs/game-jam/<game-id>/`: etapas de un mismo juego (01 base jugable con ranking, 02 ampliación, 03 opcional), fieles al original y adaptadas a la plataforma. No inventa juegos. Implementarlas con `/spec-impl` y la ruta completa.
+Agente `game-jam` (`.claude/agents/`): recibe un tema o un juego clásico y escribe, sin preguntar, 2 o 3 specs `Draft` en `specs/game-jam/<game-id>/`: etapas de un mismo juego (01 base jugable con ranking, 02 ampliación, 03 opcional), fieles al original y adaptadas a la plataforma. No inventa juegos. Implementarlas con `/spec-impl-game` y la ruta completa.
 
 Agente `skin-designer` (`.claude/agents/`): revisa que todo juego con motor tenga al menos las skins `clasico` (default, el aspecto actual), `neon` y `retro`, y escribe specs `Draft` en `specs/` con las que falten. No escribe código. Usarlo después de implementar un juego.
 
 Agente `mobile-porter` (`.claude/agents/`): revisa páginas y juegos en el navegador, con emulación táctil, de 320 px a escritorio, y escribe specs `Draft` en `specs/` con las correcciones. Se basa en `specs/11-controles-tactiles.md`. No escribe código. Requiere `npm run dev` activo y el MCP de Playwright. Usarlo después de implementar una pantalla o un juego.
 
-`/spec` y `/spec-impl` vienen de `Klerith/fernando-skills` (`npx skills@latest add Klerith/fernando-skills`); `/add-game` es propia del repo (`.claude/skills/add-game/`).
+`/spec` y `/spec-impl` vienen de `Klerith/fernando-skills` (`npx skills@latest add Klerith/fernando-skills`); `/add-game` y `/spec-impl-game` son propias del repo (`.claude/skills/`). `/spec-impl-game` lee y sigue el `SKILL.md` de `/spec-impl`: no duplicar sus reglas.
 
 ## Comandos
 

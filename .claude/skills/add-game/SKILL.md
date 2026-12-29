@@ -25,7 +25,7 @@ Argumento recibido: `$ARGUMENTS`
 
 ---
 
-El resultado es **un solo archivo**: `specs/NN-<id>-jugable.md`, en estado `Draft`. El código lo escribe después `/spec-impl`, que invoca el usuario.
+El resultado es **un solo archivo**: `specs/NN-<id>-jugable.md`, en estado `Draft`. El código lo escribe después `/spec-impl-game`, que invoca el usuario.
 
 ## Fase 1 — Identificar el juego
 
@@ -89,7 +89,7 @@ Terminar cuando se pueda responder sin suponer nada: qué archivos cambian, cuá
    - Toda regla del alcance tiene un criterio de aceptación verificable con sí o no.
    - Las constantes coinciden con la referencia o con lo confirmado.
    - La migración va antes del registro.
-5. Informar la ruta, las decisiones principales y el siguiente paso: revisarla, cambiar el estado a `Approved` y ejecutar `/spec-impl NN-<id>-jugable`.
+5. Informar la ruta, las decisiones principales y el siguiente paso: revisarla, cambiar el estado a `Approved` y ejecutar `/spec-impl-game NN-<id>-jugable`.
 
 ## Reglas
 
