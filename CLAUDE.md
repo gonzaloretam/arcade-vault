@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Arcade Vault: plataforma para jugar online y competir por la mayor cantidad de puntos. UI y textos en español.
 
-- Jugables, con ranking global: Asteroids, Tetris, Arkanoid, Snake (ver referencias `\references\implemented-games.md`)
+- Jugables, con ranking global: Asteroids, Tetris, Arkanoid, Snake, Turno Nocturno (ver referencias `\references\implemented-games.md`)
 - PRÓXIMAMENTE (en catálogo, sin motor): Pac-Man, Space Invaders.
 - Auth con Supabase (email, Google, GitHub). Sin sesión se juega como invitado.
 - Formulario de contacto en `/about` con Resend.

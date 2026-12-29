@@ -1,5 +1,11 @@
 export type GameId =
-  "snake" | "arkanoid" | "tetris" | "pacman" | "invaders" | "asteroids";
+  | "snake"
+  | "arkanoid"
+  | "tetris"
+  | "pacman"
+  | "invaders"
+  | "asteroids"
+  | "turno-nocturno";
 
 export type Game = {
   id: GameId;
@@ -73,6 +79,15 @@ export const GAMES: Game[] = [
     color: "#b48aff",
     short: "Pilota tu nave entre rocas espaciales.",
     long: "Gira, acelera y dispara a los asteroides. Cada roca grande se divide en fragmentos más rápidos.",
+  },
+  {
+    id: "turno-nocturno",
+    title: "Turno Nocturno",
+    category: "Acción",
+    icon: "📦",
+    color: "#ff7a59",
+    short: "Entrega los paquetes antes de quedarte sin batería.",
+    long: "Eres el robot repartidor de un almacén que nunca duerme. Esquiva montacargas, cruza el foso sobre plataformas magnéticas, entrega en el muelle encendido y vuelve por otro paquete. Usa las flechas, WASD o la cruceta táctil.",
   },
 ];
 
